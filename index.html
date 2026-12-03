@@ -54,6 +54,17 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
+    /* CANVAS ANIMASI PARACHUTE PANIC DI LATAR BELAKANG */
+    #parachute-panic-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none; /* Tidak menghalangi klik pada tombol & kartu */
+      z-index: 2; /* Di atas garis kertas, tepat di bawah teks & kartu agar tidak mengganggu keterbacaan */
+    }
+
     /* RUNNING TEXT PITA KERTAS (WASHI TAPE) */
     .runtext-bar {
       background: var(--ink);
@@ -190,23 +201,6 @@
       background: #fde68a;
     }
 
-    /* DEKORASI PARASUT MELAYANG (ALA PARACHUTE PANIC) */
-    .parachute-doodle {
-      position: fixed;
-      right: 5%;
-      top: 130px;
-      width: 68px;
-      height: 68px;
-      opacity: 0.22;
-      pointer-events: none;
-      z-index: 1;
-      animation: float-sway 6s ease-in-out infinite;
-    }
-    @keyframes float-sway {
-      0%, 100% { transform: translateY(0px) rotate(-6deg); }
-      50% { transform: translateY(14px) rotate(6deg); }
-    }
-
     /* HERO SECTION */
     main {
       flex: 1;
@@ -282,7 +276,6 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       position: relative;
     }
-    /* Efek Selotip (Tape) di atas kartu */
     .menu-card::before {
       content: "";
       position: absolute;
@@ -411,6 +404,8 @@
       color: var(--ink-muted);
       text-align: center;
       background: rgba(253, 251, 247, 0.85);
+      position: relative;
+      z-index: 10;
     }
 
     @media (max-width: 600px) {
@@ -418,13 +413,13 @@
         background-image:
           repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px);
       }
-      .parachute-doodle {
-        display: none;
-      }
     }
   </style>
 </head>
 <body>
+
+  <!-- CANVAS ANIMASI STICKMAN PARACHUTE PANIC -->
+  <canvas id="parachute-panic-canvas"></canvas>
 
   <!-- RUNNING TEXT PITA ATAS -->
   <div class="runtext-bar">
@@ -453,16 +448,6 @@
       </nav>
     </div>
   </header>
-
-  <!-- ILUSTRASI DOODLE PARASUT KERTAS -->
-  <svg class="parachute-doodle" viewBox="0 0 100 100" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M15 42 C15 15, 85 15, 85 42 Q68 36, 50 42 Q32 36, 15 42 Z" fill="#fef08a"/>
-    <path d="M35 40 C35 20, 65 20, 65 40" />
-    <line x1="18" y1="42" x2="45" y2="74" />
-    <line x1="50" y1="42" x2="50" y2="74" />
-    <line x1="82" y1="42" x2="55" y2="74" />
-    <rect x="42" y="74" width="16" height="14" rx="3" fill="#bae6fd"/>
-  </svg>
 
   <!-- MAIN CONTENT -->
   <main>
@@ -523,6 +508,309 @@
   <footer class="mono">
     LOGNGOPREK.GITHUB.IO // SKETCHBOOK &amp; FIRMWARE LAB
   </footer>
+
+  <!-- SCRIPT ANIMASI STICKMAN PARACHUTE PANIC -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('parachute-panic-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      // Helper untuk menggambar garis bergaya sketsa pena tinta (#1e293b)
+      function setInkStyle(alpha = 0.72, lineWidth = 2.4) {
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      }
+
+      // 1. HELIKOPTER SKETSA YANG MELINTAS DI ATAS & MENJATUHKAN STICKMAN
+      class SketchHeli {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.dir = Math.random() > 0.5 ? 1 : -1;
+          this.x = this.dir === 1 ? -90 : width + 90;
+          this.y = 128; // Tepat di bawah navbar
+          this.speed = (1.6 + Math.random() * 0.8) * this.dir;
+          this.rotorPhase = 0;
+          this.hasDropped = false;
+          this.dropX = width * (0.15 + Math.random() * 0.7);
+        }
+        update(jumpers) {
+          this.x += this.speed;
+          this.rotorPhase += 0.45;
+
+          // Jatuhkan stickman saat melewati titik dropX
+          if (!this.hasDropped) {
+            if ((this.dir === 1 && this.x >= this.dropX) || (this.dir === -1 && this.x <= this.dropX)) {
+              this.hasDropped = true;
+              jumpers.push(new StickParatrooper(this.x, this.y + 14));
+            }
+          }
+
+          if ((this.dir === 1 && this.x > width + 120) || (this.dir === -1 && this.x < -120)) {
+            this.reset();
+          }
+        }
+        draw() {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.scale(this.dir, 1);
+          setInkStyle(0.55, 2.2);
+
+          // Badan Helikopter (kuning stabilo seperti tema web)
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#fef08a';
+          ctx.fill();
+          ctx.stroke();
+
+          // Kaca kokpit (biru muda tema web)
+          ctx.beginPath();
+          ctx.arc(10, -2, 8, -Math.PI * 0.4, Math.PI * 0.4);
+          ctx.fillStyle = '#bae6fd';
+          ctx.fill();
+          ctx.stroke();
+
+          // Ekor helikopter
+          ctx.beginPath();
+          ctx.moveTo(-21, -2);
+          ctx.lineTo(-44, -6);
+          ctx.lineTo(-46, -13);
+          ctx.moveTo(-44, -6);
+          ctx.lineTo(-47, 1);
+          ctx.stroke();
+
+          // Kaki pendarat (skids)
+          ctx.beginPath();
+          ctx.moveTo(-10, 12);
+          ctx.lineTo(-10, 17);
+          ctx.moveTo(10, 12);
+          ctx.lineTo(10, 17);
+          ctx.moveTo(-16, 17);
+          ctx.lineTo(18, 17);
+          ctx.stroke();
+
+          // Tiang & Baling-baling atas berputar
+          const bladeWidth = Math.cos(this.rotorPhase) * 34;
+          ctx.beginPath();
+          ctx.moveTo(0, -12);
+          ctx.lineTo(0, -18);
+          ctx.moveTo(-bladeWidth, -18);
+          ctx.lineTo(bladeWidth, -18);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+      }
+
+      // 2. KARAKTER STICKMAN PARACHUTE PANIC
+      class StickParatrooper {
+        constructor(startX, startY) {
+          this.x = startX;
+          this.y = startY;
+          this.vy = 2.6;
+          this.vx = (Math.random() - 0.5) * 0.8;
+          this.parachuteOpen = false;
+          this.deployY = startY + 95 + Math.random() * 80;
+          this.chutePop = 0; // Efek membal saat parasut terbuka
+          this.swingPhase = Math.random() * Math.PI * 2;
+          this.swingSpeed = 0.038;
+          this.swingAngle = 0;
+          this.panicPhase = 0;
+          this.alpha = 0.78;
+          this.landed = false;
+          this.landTimer = 0;
+        }
+
+        update() {
+          this.panicPhase += 0.32;
+
+          if (!this.parachuteOpen && this.y >= this.deployY) {
+            this.parachuteOpen = true;
+            this.chutePop = 0.2;
+          }
+
+          if (this.parachuteOpen) {
+            // Animasi parasut mengembang dengan sedikit pantulan (elastic pop)
+            if (this.chutePop < 1) {
+              this.chutePop += (1 - this.chutePop) * 0.18;
+            }
+            // Melambat secara realistis setelah parasut terbuka
+            this.vy += (1.15 - this.vy) * 0.09;
+
+            // Ayunan pendulum kiri-kanan khas Parachute Panic
+            this.swingPhase += this.swingSpeed;
+            this.swingAngle = Math.sin(this.swingPhase) * 0.32;
+            this.x += Math.sin(this.swingPhase) * 0.85;
+          } else {
+            // Jatuh bebas semakin cepat
+            this.vy += 0.06;
+            this.x += this.vx;
+          }
+
+          this.y += this.vy;
+
+          // Perlahan memudar saat mencapai bagian paling bawah layar (footer)
+          if (this.y > height - 60) {
+            this.alpha -= 0.025;
+          }
+        }
+
+        draw() {
+          if (this.alpha <= 0) return;
+
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.swingAngle);
+          setInkStyle(this.alpha, 2.4);
+
+          // A. GAMBAR PARASUT SKETSA (JIKA TERBUKA)
+          if (this.parachuteOpen) {
+            ctx.save();
+            ctx.scale(this.chutePop, this.chutePop);
+
+            // 3 Tali penghubung ke bahu stickman
+            ctx.beginPath();
+            ctx.moveTo(-26, -42);
+            ctx.lineTo(-3, -10);
+            ctx.moveTo(0, -43);
+            ctx.lineTo(0, -10);
+            ctx.moveTo(26, -42);
+            ctx.lineTo(3, -10);
+            ctx.stroke();
+
+            // Kanopi parasut utama (Kuning Stabilo #fef08a seperti doodle asli Anda)
+            ctx.beginPath();
+            ctx.moveTo(-28, -42);
+            ctx.bezierCurveTo(-28, -72, 28, -72, 28, -42);
+            ctx.quadraticCurveTo(14, -47, 0, -42);
+            ctx.quadraticCurveTo(-14, -47, -28, -42);
+            ctx.fillStyle = '#fef08a';
+            ctx.fill();
+            ctx.stroke();
+
+            // Strip tengah parasut (Biru Muda #bae6fd)
+            ctx.beginPath();
+            ctx.moveTo(-10, -44);
+            ctx.bezierCurveTo(-10, -68, 10, -68, 10, -44);
+            ctx.quadraticCurveTo(0, -46, -10, -44);
+            ctx.fillStyle = '#bae6fd';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+          }
+
+          // B. GAMBAR STICKMAN ALA PARACHUTE PANIC
+          // Kepala bulat sketsa
+          ctx.beginPath();
+          ctx.arc(0, -18, 6.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.stroke();
+
+          // Mata panik (dua titik kecil)
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.arc(-2, -19, 1.1, 0, Math.PI * 2);
+          ctx.arc(2.2, -19, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Mulut panik ("O") saat masih jatuh bebas sebelum parasut buka
+          if (!this.parachuteOpen) {
+            ctx.beginPath();
+            ctx.arc(0, -15.5, 1.6, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Badan sedikit melengkung dinamis
+          ctx.beginPath();
+          ctx.moveTo(0, -11.5);
+          ctx.quadraticCurveTo(this.parachuteOpen ? Math.sin(this.swingPhase) * 2 : 0, -3, 0, 5);
+          ctx.stroke();
+
+          // Tangan
+          ctx.beginPath();
+          if (!this.parachuteOpen) {
+            // Melambai-lambai panik ke atas saat freefall!
+            const wave = Math.sin(this.panicPhase) * 7;
+            ctx.moveTo(-11, -18 + wave);
+            ctx.lineTo(-5, -11);
+            ctx.lineTo(0, -8);
+            ctx.lineTo(5, -11);
+            ctx.lineTo(11, -18 - wave);
+          } else {
+            // Memegang tali parasut di atas kepala
+            ctx.moveTo(-4, -14);
+            ctx.lineTo(-5, -9);
+            ctx.lineTo(0, -8);
+            ctx.lineTo(5, -9);
+            ctx.lineTo(4, -14);
+          }
+          ctx.stroke();
+
+          // Kaki
+          ctx.beginPath();
+          if (!this.parachuteOpen) {
+            // Menendang-nendang udara saat freefall
+            const kick = Math.cos(this.panicPhase) * 6;
+            ctx.moveTo(-8, 16 + kick);
+            ctx.lineTo(-3, 10);
+            ctx.lineTo(0, 5);
+            ctx.lineTo(3, 10);
+            ctx.lineTo(8, 16 - kick);
+          } else {
+            // Kaki bergelantungan rileks mengikuti ayunan angin
+            const trail = -Math.sin(this.swingPhase) * 4;
+            ctx.moveTo(-4 + trail, 17);
+            ctx.lineTo(-2 + trail * 0.5, 11);
+            ctx.lineTo(0, 5);
+            ctx.lineTo(3 + trail * 0.5, 11);
+            ctx.lineTo(5 + trail, 17);
+          }
+          ctx.stroke();
+
+          ctx.restore();
+        }
+      }
+
+      const heli = new SketchHeli();
+      const jumpers = [
+        // Munculkan 1 penerjun langsung saat halaman pertama kali dibuka agar langsung terlihat
+        new StickParatrooper(width * 0.82, 130)
+      ];
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+
+        heli.update(jumpers);
+        heli.draw();
+
+        for (let i = jumpers.length - 1; i >= 0; i--) {
+          jumpers[i].update();
+          jumpers[i].draw();
+          if (jumpers[i].alpha <= 0) {
+            jumpers.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      loop();
+    })();
+  </script>
 
 </body>
 </html>
