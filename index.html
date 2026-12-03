@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>logngoprek.io</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #050807;
@@ -12,10 +15,10 @@
       --green: #00ff41;
       --cyan: #00e5ff;
       --amber: #ffb000;
-      --text: #d1fae5;
-      --muted: #6ee7b7;
+      --text: #e2fcef;
+      --muted: #86efac;
     }
-    * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+    * { box-sizing: border-box; font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace; }
     body {
       margin: 0;
       background-color: var(--bg);
@@ -23,6 +26,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
       background-image:
         radial-gradient(rgba(0, 255, 65, 0.08) 1px, transparent 0),
         linear-gradient(to bottom, rgba(5, 8, 7, 0.94), rgba(5, 8, 7, 0.98));
@@ -33,7 +37,7 @@
       display: block;
       position: fixed;
       inset: 0;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
       background-size: 100% 4px;
       z-index: 50;
       pointer-events: none;
@@ -45,8 +49,8 @@
       border-bottom: 1px solid var(--border);
       overflow: hidden;
       white-space: nowrap;
-      padding: 7px 0;
-      font-size: 11.5px;
+      padding: 8px 0;
+      font-size: 12px;
       color: var(--amber);
       position: relative;
       z-index: 25;
@@ -61,7 +65,7 @@
     }
     .runtext-track a {
       color: var(--green);
-      font-weight: bold;
+      font-weight: 700;
       text-decoration: underline;
     }
     .runtext-track a:hover {
@@ -75,7 +79,7 @@
     /* TOP BAR */
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(8, 13, 10, 0.92);
+      background: rgba(8, 13, 10, 0.94);
       padding: 14px 20px;
       position: sticky;
       top: 0;
@@ -88,14 +92,14 @@
       width: 38px; height: 38px; border: 1px solid var(--green);
       background: rgba(0, 255, 65, 0.1); color: var(--green);
       display: flex; align-items: center; justify-content: center;
-      font-weight: bold; font-size: 16px; border-radius: 4px;
+      font-weight: 700; font-size: 15px; border-radius: 4px;
       box-shadow: 0 0 12px rgba(0, 255, 65, 0.2);
     }
-    .brand-title { font-size: 18px; font-weight: bold; color: var(--green); letter-spacing: 1.5px; margin: 0; }
-    .brand-sub { font-size: 11px; color: var(--muted); opacity: 0.75; margin: 2px 0 0; }
+    .brand-title { font-size: 18px; font-weight: 700; color: var(--green); letter-spacing: 1px; margin: 0; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); opacity: 0.85; margin: 2px 0 0; }
     .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
     .nav-pill {
-      text-decoration: none; font-size: 12px; font-weight: bold;
+      text-decoration: none; font-size: 12px; font-weight: 600;
       padding: 7px 12px; border-radius: 4px; border: 1px solid var(--border);
       color: var(--text); background: var(--panel); transition: 0.2s;
     }
@@ -107,19 +111,19 @@
     main { flex: 1; display: flex; align-items: center; padding: 36px 20px; }
     .hero-box { width: 100%; }
     .terminal-tag {
-      display: inline-block; font-size: 11px; font-weight: bold;
+      display: inline-block; font-size: 11.5px; font-weight: 600;
       color: var(--cyan); background: rgba(0, 229, 255, 0.1);
       border: 1px solid rgba(0, 229, 255, 0.4);
       padding: 4px 10px; border-radius: 3px; margin-bottom: 14px;
     }
     .hero-title {
-      font-size: clamp(24px, 4vw, 36px); margin: 0 0 10px;
-      color: #ffffff; letter-spacing: 1px; line-height: 1.2;
+      font-size: clamp(24px, 4vw, 34px); margin: 0 0 12px;
+      color: #ffffff; letter-spacing: 0.5px; line-height: 1.25; font-weight: 700;
     }
     .hero-title span { color: var(--green); }
     .hero-desc {
-      font-size: 13px; color: #a7f3d0; max-width: 640px;
-      line-height: 1.6; margin: 0 0 32px;
+      font-size: 14px; color: #bbf7d0; max-width: 660px;
+      line-height: 1.7; margin: 0 0 32px;
     }
 
     /* MENU CARDS */
@@ -153,7 +157,7 @@
     }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .card-icon {
-      font-size: 13px; font-weight: bold; padding: 6px 10px;
+      font-size: 12.5px; font-weight: 700; padding: 6px 10px;
       border-radius: 4px;
     }
     .card-flasher .card-icon {
@@ -162,17 +166,17 @@
     .card-firmware .card-icon {
       background: rgba(0, 229, 255, 0.12); border: 1px solid var(--cyan); color: var(--cyan);
     }
-    .card-status { font-size: 11px; color: var(--muted); opacity: 0.8; }
-    .card-title { font-size: 19px; font-weight: bold; color: #fff; margin: 0 0 10px; }
-    .card-text { font-size: 12.5px; color: #a7f3d0; line-height: 1.55; margin: 0 0 22px; }
+    .card-status { font-size: 11px; color: var(--muted); opacity: 0.85; }
+    .card-title { font-size: 18px; font-weight: 700; color: #fff; margin: 0 0 10px; }
+    .card-text { font-size: 13px; color: #bbf7d0; line-height: 1.65; margin: 0 0 22px; }
     .card-specs {
-      list-style: none; padding: 0; margin: 0 0 22px; font-size: 11.5px; color: var(--muted);
+      list-style: none; padding: 0; margin: 0 0 22px; font-size: 12px; color: var(--muted); line-height: 1.5;
     }
-    .card-specs li { margin-bottom: 6px; }
-    .card-specs li::before { content: "> "; color: var(--amber); font-weight: bold; }
+    .card-specs li { margin-bottom: 7px; }
+    .card-specs li::before { content: "> "; color: var(--amber); font-weight: 700; }
     .card-cta {
-      display: block; text-align: center; padding: 11px 14px;
-      border-radius: 4px; font-size: 12px; font-weight: bold; letter-spacing: 0.5px;
+      display: block; text-align: center; padding: 12px 14px;
+      border-radius: 4px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px;
     }
     .card-flasher .card-cta { background: var(--green); color: #000; }
     .card-firmware .card-cta { background: var(--cyan); color: #000; }
@@ -181,9 +185,9 @@
     footer {
       border-top: 1px solid var(--border);
       padding: 14px 20px;
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
-      opacity: 0.75;
+      opacity: 0.8;
       text-align: center;
     }
   </style>
