@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGNGOPREK // CYBER HARDWARE PORTAL</title>
+  <style>
+    :root {
+      --bg: #050807;
+      --panel: #0b130f;
+      --border: #173626;
+      --green: #00ff41;
+      --cyan: #00e5ff;
+      --amber: #ffb000;
+      --text: #d1fae5;
+      --muted: #6ee7b7;
+    }
+    * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(rgba(0, 255, 65, 0.08) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(5, 8, 7, 0.94), rgba(5, 8, 7, 0.98));
+      background-size: 24px 24px, 100% 100%;
+    }
+    .scanlines::before {
+      content: " ";
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+      background-size: 100% 4px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* TOP BAR */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 13, 10, 0.92);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .container { max-width: 960px; margin: 0 auto; width: 100%; }
+    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border: 1px solid var(--green);
+      background: rgba(0, 255, 65, 0.1); color: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 16px; border-radius: 4px;
+      box-shadow: 0 0 12px rgba(0, 255, 65, 0.2);
+    }
+    .brand-title { font-size: 18px; font-weight: bold; color: var(--green); letter-spacing: 1.5px; margin: 0; }
+    .brand-sub { font-size: 11px; color: var(--muted); opacity: 0.75; margin: 2px 0 0; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      text-decoration: none; font-size: 12px; font-weight: bold;
+      padding: 7px 12px; border-radius: 4px; border: 1px solid var(--border);
+      color: var(--text); background: var(--panel); transition: 0.2s;
+    }
+    .nav-pill:hover { border-color: var(--green); color: var(--green); }
+
+    /* HERO */
+    main { flex: 1; display: flex; align-items: center; padding: 36px 20px; }
+    .hero-box { width: 100%; }
+    .terminal-tag {
+      display: inline-block; font-size: 11px; font-weight: bold;
+      color: var(--cyan); background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      padding: 4px 10px; border-radius: 3px; margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: clamp(24px, 4vw, 36px); margin: 0 0 10px;
+      color: #ffffff; letter-spacing: 1px; line-height: 1.2;
+    }
+    .hero-title span { color: var(--green); }
+    .hero-desc {
+      font-size: 13px; color: #a7f3d0; max-width: 640px;
+      line-height: 1.6; margin: 0 0 32px;
+    }
+
+    /* MENU CARDS */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .menu-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .menu-card:hover { transform: translateY(-4px); }
+    .card-flasher:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 24px rgba(0, 255, 65, 0.16);
+    }
+    .card-firmware:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.16);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-icon {
+      font-size: 13px; font-weight: bold; padding: 6px 10px;
+      border-radius: 4px;
+    }
+    .card-flasher .card-icon {
+      background: rgba(0, 255, 65, 0.12); border: 1px solid var(--green); color: var(--green);
+    }
+    .card-firmware .card-icon {
+      background: rgba(0, 229, 255, 0.12); border: 1px solid var(--cyan); color: var(--cyan);
+    }
+    .card-status { font-size: 11px; color: var(--muted); opacity: 0.8; }
+    .card-title { font-size: 19px; font-weight: bold; color: #fff; margin: 0 0 10px; }
+    .card-text { font-size: 12.5px; color: #a7f3d0; line-height: 1.55; margin: 0 0 22px; }
+    .card-specs {
+      list-style: none; padding: 0; margin: 0 0 22px; font-size: 11.5px; color: var(--muted);
+    }
+    .card-specs li { margin-bottom: 6px; }
+    .card-specs li::before { content: "> "; color: var(--amber); font-weight: bold; }
+    .card-cta {
+      display: block; text-align: center; padding: 11px 14px;
+      border-radius: 4px; font-size: 12px; font-weight: bold; letter-spacing: 0.5px;
+    }
+    .card-flasher .card-cta { background: var(--green); color: #000; }
+    .card-firmware .card-cta { background: var(--cyan); color: #000; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0.75;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="scanlines">
+
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">&gt;_</div>
+        <div>
+          <p class="brand-title">LOGNGOPREK</p>
+          <p class="brand-sub">EMBEDDED SYSTEMS // FIRMWARE &amp; WEB TOOLS</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="https://logngoprek.github.io/esp32-flasher/" class="nav-pill">[⚡] ESP32 FLASHER</a>
+        <a href="https://logngoprek.github.io/firmware/" class="nav-pill">[⬇] DOWNLOAD FIRMWARE</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container hero-box">
+      <div class="terminal-tag">SYSTEM ONLINE // SELECT MODULE</div>
+      <h1 class="hero-title">ROOT TERMINAL <span>//</span> NGOPREK HUB</h1>
+      <p class="hero-desc">
+        Pusat utilitas web mikrokontroler dan repositori binary firmware (.bin). Pilih modul di bawah ini untuk melakukan flashing langsung via USB browser atau mengunduh paket firmware siap pakai.
+      </p>
+
+      <div class="menu-grid">
+        <!-- SUB MENU 1: ESP32 FLASHER -->
+        <a href="https://logngoprek.github.io/esp32-flasher/" class="menu-card card-flasher">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">[⚡] MODULE_01 // FLASHER</span>
+              <span class="card-status">WEB SERIAL API</span>
+            </div>
+            <h2 class="card-title">ESP32 WEB FLASHER</h2>
+            <p class="card-text">
+              Flash file firmware <code>.bin</code> langsung ke chip ESP32, ESP32-S3, S2, C3, dan C6 melalui kabel USB tanpa perlu menginstal aplikasi tambahan.
+            </p>
+            <ul class="card-specs">
+              <li>Deteksi otomatis chip, MAC &amp; ukuran Flash</li>
+              <li>Preset partisi 0x0 (Merged) &amp; Multi-Partisi</li>
+              <li>Terintegrasi UART Serial Monitor &amp; Erase Flash</li>
+            </ul>
+          </div>
+          <span class="card-cta">BUKA ESP32 WEB FLASHER →</span>
+        </a>
+
+        <!-- SUB MENU 2: DOWNLOAD FIRMWARE -->
+        <a href="https://logngoprek.github.io/firmware/" class="menu-card card-firmware">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">[⬇] MODULE_02 // BIN_VAULT</span>
+              <span class="card-status">DIRECT REPOSITORY</span>
+            </div>
+            <h2 class="card-title">DOWNLOAD FIRMWARE</h2>
+            <p class="card-text">
+              Katalog distribusi file binary firmware (<code>.bin</code>) lengkap dengan informasi target chip, alamat offset flash, serta verifikasi checksum SHA-256.
+            </p>
+            <ul class="card-specs">
+              <li>Unduhan langsung file .bin siap flash</li>
+              <li>Filter cepat berdasarkan seri chip ESP32</li>
+              <li>Dilengkapi catatan rilis &amp; panduan offset</li>
+            </ul>
+          </div>
+          <span class="card-cta">BUKA REPOSITORY FIRMWARE →</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    LOGNGOPREK.GITHUB.IO // HARDWARE &amp; FIRMWARE TERMINAL
+  </footer>
+
+</body>
+</html>
