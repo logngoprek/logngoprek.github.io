@@ -125,7 +125,7 @@
     /* MENU CARDS */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 20px;
     }
     .menu-card {
@@ -151,10 +151,6 @@
       border-color: var(--cyan);
       box-shadow: 0 0 24px rgba(0, 229, 255, 0.16);
     }
-    .card-coffee:hover {
-      border-color: var(--amber);
-      box-shadow: 0 0 24px rgba(255, 176, 0, 0.16);
-    }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .card-icon {
       font-size: 13px; font-weight: bold; padding: 6px 10px;
@@ -165,9 +161,6 @@
     }
     .card-firmware .card-icon {
       background: rgba(0, 229, 255, 0.12); border: 1px solid var(--cyan); color: var(--cyan);
-    }
-    .card-coffee .card-icon {
-      background: rgba(255, 176, 0, 0.12); border: 1px solid var(--amber); color: var(--amber);
     }
     .card-status { font-size: 11px; color: var(--muted); opacity: 0.8; }
     .card-title { font-size: 19px; font-weight: bold; color: #fff; margin: 0 0 10px; }
@@ -180,11 +173,9 @@
     .card-cta {
       display: block; text-align: center; padding: 11px 14px;
       border-radius: 4px; font-size: 12px; font-weight: bold; letter-spacing: 0.5px;
-      text-decoration: none; cursor: pointer; border: none; width: 100%;
     }
     .card-flasher .card-cta { background: var(--green); color: #000; }
     .card-firmware .card-cta { background: var(--cyan); color: #000; }
-    .card-coffee .card-cta { background: var(--amber); color: #000; }
 
     /* QRIS MODAL */
     .modal-backdrop {
@@ -259,124 +250,4 @@
   <!-- RUNNING TEXT TOP BAR -->
   <div class="runtext-bar">
     <div class="runtext-track">
-      [SYS_NOTICE] Suka dengan tools ESP32 Web Flasher &amp; Firmware di logngoprek.io? Dukung ngoprek &amp; traktir ngopi via QRIS di &rarr;
-      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer">https://sociabuzz.com/logngoprek</a>
-      &nbsp;//&nbsp; Terima kasih atas dukungannya!
-    </div>
-  </div>
-
-  <header>
-    <div class="container nav">
-      <div class="brand">
-        <div class="logo">&gt;_</div>
-        <div>
-          <p class="brand-title">LOGNGOPREK</p>
-          <p class="brand-sub">Flash // Firmware &amp; WEB TOOLS</p>
-        </div>
-      </div>
-      <nav class="nav-links">
-        <a href="https://logngoprek.github.io/esp32-flasher/" class="nav-pill">[⚡] FLASHER</a>
-        <a href="https://logngoprek.github.io/firmware/" class="nav-pill">[⬇] FIRMWARE</a>
-        <button type="button" onclick="openQrisModal()" class="nav-pill nav-pill-amber">[☕] NGOPI</button>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <div class="container hero-box">
-      <div class="terminal-tag">System Flash // Select Module</div>
-      <h1 class="hero-title">ROOT TERMINAL <span>//</span> SYSTEM</h1>
-      <p class="hero-desc">
-        Pusat utilitas web mikrokontroler dan repositori binary firmware (.bin). Pilih modul di bawah ini untuk melakukan flashing langsung via USB browser atau mengunduh paket firmware siap pakai.
-      </p>
-
-      <div class="menu-grid">
-        <!-- SUB MENU 1: ESP32 FLASHER -->
-        <a href="https://logngoprek.github.io/esp32-flasher/" class="menu-card card-flasher">
-          <div>
-            <div class="card-top">
-              <span class="card-icon">[⚡] FLASHER</span>
-              <span class="card-status">WEB SERIAL API</span>
-            </div>
-            <h2 class="card-title">ESP32 WEB FLASHER</h2>
-            <p class="card-text">
-              Flash file firmware <code>.bin</code> langsung ke chip ESP32, ESP32-S3, S2, C3, dan C6 melalui kabel USB tanpa perlu menginstal aplikasi tambahan.
-            </p>
-            <ul class="card-specs">
-              <li>Deteksi otomatis chip, MAC &amp; ukuran Flash</li>
-              <li>Preset partisi 0x0 (Merged) &amp; Multi-Partisi</li>
-              <li>Terintegrasi UART Serial Monitor &amp; Erase Flash</li>
-            </ul>
-          </div>
-          <span class="card-cta">BUKA ESP32 WEB FLASHER →</span>
-        </a>
-
-        <!-- SUB MENU 2: DOWNLOAD FIRMWARE -->
-        <a href="https://logngoprek.github.io/firmware/" class="menu-card card-firmware">
-          <div>
-            <div class="card-top">
-              <span class="card-icon">[⬇] FIRMWARE .BIN</span>
-              <span class="card-status">DIRECT REPOSITORY</span>
-            </div>
-            <h2 class="card-title">DOWNLOAD FIRMWARE</h2>
-            <p class="card-text">
-              Katalog distribusi file binary firmware (<code>.bin</code>) lengkap dengan informasi target chip, alamat offset flash, serta verifikasi checksum SHA-256.
-            </p>
-            <ul class="card-specs">
-              <li>Unduhan langsung file .bin siap flash</li>
-              <li>Filter cepat berdasarkan seri chip ESP32</li>
-              <li>Dilengkapi catatan rilis &amp; panduan offset</li>
-            </ul>
-          </div>
-          <span class="card-cta">BUKA REPOSITORY FIRMWARE →</span>
-        </a>
-
-        <!-- SUB MENU 3: TRAKTIR NGOPI -->
-        <div class="menu-card card-coffee">
-          <div>
-            <div class="card-top">
-              <span class="card-icon">[☕] DONASI / NGOPI</span>
-              <span class="card-status">QRIS &amp; SOCIABUZZ</span>
-            </div>
-            <h2 class="card-title">TRAKTIR NGOPI</h2>
-            <p class="card-text">
-              Dukung perawatan server, riset mikrokontroler, dan rilis firmware berikutnya lewat scan QRIS atau halaman SociaBuzz.
-            </p>
-            <ul class="card-specs">
-              <li>Scan QRIS dari e-wallet atau mobile banking</li>
-              <li>Bisa lewat link langsung di HP tanpa scan</li>
-              <li>Opsional dukungan internasional via SociaBuzz</li>
-            </ul>
-          </div>
-          <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="card-cta">BUKA SOCIABUZZ / QRIS →</a>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- MODAL QRIS -->
-  <div id="qrisModal" class="modal-backdrop" onclick="if(event.target===this)closeQrisModal()">
-    <div class="modal-box">
-      <h3 class="modal-title">[☕] SCAN QRIS TRAKTIR NGOPI</h3>
-      <p class="modal-sub">Scan kode QRIS di bawah atau buka halaman SociaBuzz langsung.</p>
-      <img src="LINK_GAMBAR_QRIS_ANDA" alt="QRIS Logngoprek" class="qris-img" />
-      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="modal-link">BUKA SOCIABUZZ.COM/LOGNGOPREK →</a>
-      <button type="button" onclick="closeQrisModal()" class="modal-close">[X] TUTUP</button>
-    </div>
-  </div>
-
-  <footer>
-    LOGNGOPREK.GITHUB.IO // HARDWARE &amp; FIRMWARE TERMINAL
-  </footer>
-
-  <script>
-    function openQrisModal() {
-      document.getElementById('qrisModal').classList.add('open');
-    }
-    function closeQrisModal() {
-      document.getElementById('qrisModal').classList.remove('open');
-    }
-  </script>
-
-</body>
-</html>
+      [SYS_NOTICE] Suka dengan tools ESP32 Web Flasher &amp; Firmware di logngoprek.io? Dukung ng
