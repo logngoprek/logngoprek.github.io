@@ -39,6 +39,39 @@
       pointer-events: none;
     }
 
+    /* RUNNING TEXT BAR */
+    .runtext-bar {
+      background: #030605;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 7px 0;
+      font-size: 11.5px;
+      color: var(--amber);
+      position: relative;
+      z-index: 25;
+    }
+    .runtext-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee-scroll 22s linear infinite;
+    }
+    .runtext-bar:hover .runtext-track {
+      animation-play-state: paused;
+    }
+    .runtext-track a {
+      color: var(--green);
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    .runtext-track a:hover {
+      color: #ffffff;
+    }
+    @keyframes marquee-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
     /* TOP BAR */
     header {
       border-bottom: 1px solid var(--border);
@@ -67,7 +100,8 @@
       color: var(--text); background: var(--panel); transition: 0.2s; cursor: pointer;
     }
     .nav-pill:hover { border-color: var(--green); color: var(--green); }
-    .nav-pill-amber:hover { border-color: var(--amber); color: var(--amber); }
+    .nav-pill-amber { border-color: rgba(255, 176, 0, 0.45); color: var(--amber); }
+    .nav-pill-amber:hover { border-color: var(--amber); background: rgba(255, 176, 0, 0.1); }
 
     /* HERO */
     main { flex: 1; display: flex; align-items: center; padding: 36px 20px; }
@@ -91,7 +125,7 @@
     /* MENU CARDS */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 20px;
     }
     .menu-card {
@@ -146,7 +180,7 @@
     .card-cta {
       display: block; text-align: center; padding: 11px 14px;
       border-radius: 4px; font-size: 12px; font-weight: bold; letter-spacing: 0.5px;
-      text-decoration: none;
+      text-decoration: none; cursor: pointer; border: none; width: 100%;
     }
     .card-flasher .card-cta { background: var(--green); color: #000; }
     .card-firmware .card-cta { background: var(--cyan); color: #000; }
@@ -221,6 +255,15 @@
   </style>
 </head>
 <body class="scanlines">
+
+  <!-- RUNNING TEXT TOP BAR -->
+  <div class="runtext-bar">
+    <div class="runtext-track">
+      [SYS_NOTICE] Suka dengan tools ESP32 Web Flasher &amp; Firmware di logngoprek.io? Dukung ngoprek &amp; traktir ngopi via QRIS di &rarr;
+      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer">https://sociabuzz.com/logngoprek</a>
+      &nbsp;//&nbsp; Terima kasih atas dukungannya!
+    </div>
+  </div>
 
   <header>
     <div class="container nav">
@@ -311,6 +354,7 @@
     </div>
   </main>
 
+  <!-- MODAL QRIS -->
   <div id="qrisModal" class="modal-backdrop" onclick="if(event.target===this)closeQrisModal()">
     <div class="modal-box">
       <h3 class="modal-title">[☕] SCAN QRIS TRAKTIR NGOPI</h3>
