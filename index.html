@@ -97,7 +97,7 @@
     .nav-pill {
       text-decoration: none; font-size: 12px; font-weight: bold;
       padding: 7px 12px; border-radius: 4px; border: 1px solid var(--border);
-      color: var(--text); background: var(--panel); transition: 0.2s; cursor: pointer;
+      color: var(--text); background: var(--panel); transition: 0.2s;
     }
     .nav-pill:hover { border-color: var(--green); color: var(--green); }
     .nav-pill-amber { border-color: rgba(255, 176, 0, 0.45); color: var(--amber); }
@@ -177,63 +177,6 @@
     .card-flasher .card-cta { background: var(--green); color: #000; }
     .card-firmware .card-cta { background: var(--cyan); color: #000; }
 
-    /* QRIS MODAL */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      z-index: 40;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--panel);
-      border: 1px solid var(--amber);
-      border-radius: 8px;
-      padding: 24px;
-      max-width: 360px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 0 30px rgba(255, 176, 0, 0.2);
-    }
-    .modal-title { margin: 0 0 8px; color: var(--amber); font-size: 17px; }
-    .modal-sub { margin: 0 0 16px; font-size: 12px; color: #a7f3d0; line-height: 1.5; }
-    .qris-img {
-      width: 220px;
-      height: 220px;
-      object-fit: contain;
-      background: #fff;
-      padding: 8px;
-      border-radius: 6px;
-      margin: 0 auto 16px;
-      display: block;
-    }
-    .modal-link {
-      display: block;
-      background: var(--amber);
-      color: #000;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 12px;
-      padding: 10px 14px;
-      border-radius: 4px;
-      margin-bottom: 10px;
-    }
-    .modal-close {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
-      width: 100%;
-    }
-    .modal-close:hover { border-color: var(--text); color: #fff; }
-
     /* FOOTER */
     footer {
       border-top: 1px solid var(--border);
@@ -250,4 +193,84 @@
   <!-- RUNNING TEXT TOP BAR -->
   <div class="runtext-bar">
     <div class="runtext-track">
-      [SYS_NOTICE] Suka dengan tools ESP32 Web Flasher &amp; Firmware di logngoprek.io? Dukung ng
+      [SYS_NOTICE] Suka dengan tools ESP32 Web Flasher &amp; Firmware di logngoprek.io? Dukung ngoprek &amp; traktir ngopi via QRIS di &rarr;
+      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer">https://sociabuzz.com/logngoprek</a>
+      &nbsp;//&nbsp; Terima kasih atas dukungannya!
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">&gt;_</div>
+        <div>
+          <p class="brand-title">LOGNGOPREK</p>
+          <p class="brand-sub">Flash // Firmware &amp; WEB TOOLS</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="https://logngoprek.github.io/esp32-flasher/" class="nav-pill">[⚡] FLASHER</a>
+        <a href="https://logngoprek.github.io/firmware/" class="nav-pill">[⬇] FIRMWARE</a>
+        <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="nav-pill nav-pill-amber">[☕] NGOPI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container hero-box">
+      <div class="terminal-tag">System Flash // Select Module</div>
+      <h1 class="hero-title">ROOT TERMINAL <span>//</span> SYSTEM</h1>
+      <p class="hero-desc">
+        Pusat utilitas web mikrokontroler dan repositori binary firmware (.bin). Pilih modul di bawah ini untuk melakukan flashing langsung via USB browser atau mengunduh paket firmware siap pakai.
+      </p>
+
+      <div class="menu-grid">
+        <!-- SUB MENU 1: ESP32 FLASHER -->
+        <a href="https://logngoprek.github.io/esp32-flasher/" class="menu-card card-flasher">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">[⚡] FLASHER</span>
+              <span class="card-status">WEB SERIAL API</span>
+            </div>
+            <h2 class="card-title">ESP32 WEB FLASHER</h2>
+            <p class="card-text">
+              Flash file firmware <code>.bin</code> langsung ke chip ESP32, ESP32-S3, S2, C3, dan C6 melalui kabel USB tanpa perlu menginstal aplikasi tambahan.
+            </p>
+            <ul class="card-specs">
+              <li>Deteksi otomatis chip, MAC &amp; ukuran Flash</li>
+              <li>Preset partisi 0x0 (Merged) &amp; Multi-Partisi</li>
+              <li>Terintegrasi UART Serial Monitor &amp; Erase Flash</li>
+            </ul>
+          </div>
+          <span class="card-cta">BUKA ESP32 WEB FLASHER →</span>
+        </a>
+
+        <!-- SUB MENU 2: DOWNLOAD FIRMWARE -->
+        <a href="https://logngoprek.github.io/firmware/" class="menu-card card-firmware">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">[⬇] FIRMWARE .BIN</span>
+              <span class="card-status">DIRECT REPOSITORY</span>
+            </div>
+            <h2 class="card-title">DOWNLOAD FIRMWARE</h2>
+            <p class="card-text">
+              Katalog distribusi file binary firmware (<code>.bin</code>) lengkap dengan informasi target chip, alamat offset flash, serta verifikasi checksum SHA-256.
+            </p>
+            <ul class="card-specs">
+              <li>Unduhan langsung file .bin siap flash</li>
+              <li>Filter cepat berdasarkan seri chip ESP32</li>
+              <li>Dilengkapi catatan rilis &amp; panduan offset</li>
+            </ul>
+          </div>
+          <span class="card-cta">BUKA REPOSITORY FIRMWARE →</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    LOGNGOPREK.GITHUB.IO // HARDWARE &amp; FIRMWARE TERMINAL
+  </footer>
+
+</body>
+</html>
