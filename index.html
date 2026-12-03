@@ -64,9 +64,10 @@
     .nav-pill {
       text-decoration: none; font-size: 12px; font-weight: bold;
       padding: 7px 12px; border-radius: 4px; border: 1px solid var(--border);
-      color: var(--text); background: var(--panel); transition: 0.2s;
+      color: var(--text); background: var(--panel); transition: 0.2s; cursor: pointer;
     }
     .nav-pill:hover { border-color: var(--green); color: var(--green); }
+    .nav-pill-amber:hover { border-color: var(--amber); color: var(--amber); }
 
     /* HERO */
     main { flex: 1; display: flex; align-items: center; padding: 36px 20px; }
@@ -116,6 +117,10 @@
       border-color: var(--cyan);
       box-shadow: 0 0 24px rgba(0, 229, 255, 0.16);
     }
+    .card-coffee:hover {
+      border-color: var(--amber);
+      box-shadow: 0 0 24px rgba(255, 176, 0, 0.16);
+    }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .card-icon {
       font-size: 13px; font-weight: bold; padding: 6px 10px;
@@ -126,6 +131,9 @@
     }
     .card-firmware .card-icon {
       background: rgba(0, 229, 255, 0.12); border: 1px solid var(--cyan); color: var(--cyan);
+    }
+    .card-coffee .card-icon {
+      background: rgba(255, 176, 0, 0.12); border: 1px solid var(--amber); color: var(--amber);
     }
     .card-status { font-size: 11px; color: var(--muted); opacity: 0.8; }
     .card-title { font-size: 19px; font-weight: bold; color: #fff; margin: 0 0 10px; }
@@ -138,9 +146,68 @@
     .card-cta {
       display: block; text-align: center; padding: 11px 14px;
       border-radius: 4px; font-size: 12px; font-weight: bold; letter-spacing: 0.5px;
+      text-decoration: none;
     }
     .card-flasher .card-cta { background: var(--green); color: #000; }
     .card-firmware .card-cta { background: var(--cyan); color: #000; }
+    .card-coffee .card-cta { background: var(--amber); color: #000; }
+
+    /* QRIS MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--amber);
+      border-radius: 8px;
+      padding: 24px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(255, 176, 0, 0.2);
+    }
+    .modal-title { margin: 0 0 8px; color: var(--amber); font-size: 17px; }
+    .modal-sub { margin: 0 0 16px; font-size: 12px; color: #a7f3d0; line-height: 1.5; }
+    .qris-img {
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+      background: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      margin: 0 auto 16px;
+      display: block;
+    }
+    .modal-link {
+      display: block;
+      background: var(--amber);
+      color: #000;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .modal-close {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .modal-close:hover { border-color: var(--text); color: #fff; }
 
     /* FOOTER */
     footer {
@@ -167,6 +234,7 @@
       <nav class="nav-links">
         <a href="https://logngoprek.github.io/esp32-flasher/" class="nav-pill">[⚡] FLASHER</a>
         <a href="https://logngoprek.github.io/firmware/" class="nav-pill">[⬇] FIRMWARE</a>
+        <button type="button" onclick="openQrisModal()" class="nav-pill nav-pill-amber">[☕] NGOPI</button>
       </nav>
     </div>
   </header>
@@ -219,13 +287,52 @@
           </div>
           <span class="card-cta">BUKA REPOSITORY FIRMWARE →</span>
         </a>
+
+        <!-- SUB MENU 3: TRAKTIR NGOPI -->
+        <div class="menu-card card-coffee">
+          <div>
+            <div class="card-top">
+              <span class="card-icon">[☕] DONASI / NGOPI</span>
+              <span class="card-status">QRIS &amp; SOCIABUZZ</span>
+            </div>
+            <h2 class="card-title">TRAKTIR NGOPI</h2>
+            <p class="card-text">
+              Dukung perawatan server, riset mikrokontroler, dan rilis firmware berikutnya lewat scan QRIS atau halaman SociaBuzz.
+            </p>
+            <ul class="card-specs">
+              <li>Scan QRIS dari e-wallet atau mobile banking</li>
+              <li>Bisa lewat link langsung di HP tanpa scan</li>
+              <li>Opsional dukungan internasional via SociaBuzz</li>
+            </ul>
+          </div>
+          <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="card-cta">BUKA SOCIABUZZ / QRIS →</a>
+        </div>
       </div>
     </div>
   </main>
 
+  <div id="qrisModal" class="modal-backdrop" onclick="if(event.target===this)closeQrisModal()">
+    <div class="modal-box">
+      <h3 class="modal-title">[☕] SCAN QRIS TRAKTIR NGOPI</h3>
+      <p class="modal-sub">Scan kode QRIS di bawah atau buka halaman SociaBuzz langsung.</p>
+      <img src="LINK_GAMBAR_QRIS_ANDA" alt="QRIS Logngoprek" class="qris-img" />
+      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="modal-link">BUKA SOCIABUZZ.COM/LOGNGOPREK →</a>
+      <button type="button" onclick="closeQrisModal()" class="modal-close">[X] TUTUP</button>
+    </div>
+  </div>
+
   <footer>
     LOGNGOPREK.GITHUB.IO // HARDWARE &amp; FIRMWARE TERMINAL
   </footer>
+
+  <script>
+    function openQrisModal() {
+      document.getElementById('qrisModal').classList.add('open');
+    }
+    function closeQrisModal() {
+      document.getElementById('qrisModal').classList.remove('open');
+    }
+  </script>
 
 </body>
 </html>
