@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>logngoprek.io — Hardware &amp; Firmware Hub</title>
+  <title>logngoprek.io — Paper Craft Hardware Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #060913;
-      --surface: rgba(15, 23, 42, 0.65);
-      --surface-hover: rgba(22, 33, 58, 0.85);
-      --border: rgba(148, 163, 184, 0.14);
-      --primary: #10b981;     /* Emerald Neon */
-      --primary-glow: rgba(16, 185, 129, 0.25);
-      --secondary: #38bdf8;   /* Cyber Sky Blue */
-      --secondary-glow: rgba(56, 189, 248, 0.25);
-      --amber: #fbbf24;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
+      --paper-bg: #fdfbf7;
+      --paper-card: #ffffff;
+      --paper-line: rgba(59, 130, 246, 0.14);
+      --paper-margin: rgba(239, 68, 68, 0.25);
+      --ink: #1e293b;
+      --ink-muted: #475569;
+      --accent-green: #16a34a;
+      --accent-green-bg: #dcfce7;
+      --accent-blue: #0284c7;
+      --accent-blue-bg: #e0f2fe;
+      --accent-amber: #f59e0b;
+      --accent-amber-bg: #fef3c7;
     }
 
     * {
@@ -30,33 +31,38 @@
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
+      background-color: var(--paper-bg);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       -webkit-font-smoothing: antialiased;
+      /* Tekstur Kertas Buku Tulis Bergaris */
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.12) 0%, transparent 42%),
-        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        linear-gradient(90deg, transparent 48px, var(--paper-margin) 48px, var(--paper-margin) 50px, transparent 50px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px);
+      background-attachment: local;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .sketch-font {
+      font-family: 'Patrick Hand', cursive, sans-serif;
     }
 
     .mono {
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* RUNNING TEXT BAR */
+    /* RUNNING TEXT PITA KERTAS (WASHI TAPE) */
     .runtext-bar {
-      background: rgba(2, 6, 23, 0.9);
-      border-bottom: 1px solid var(--border);
+      background: var(--ink);
+      color: #ffffff;
+      border-bottom: 2.5px solid var(--ink);
       overflow: hidden;
       white-space: nowrap;
-      padding: 9px 0;
-      font-size: 12.5px;
-      color: #ffffff;
+      padding: 8px 0;
+      font-size: 13px;
       position: relative;
       z-index: 30;
     }
@@ -68,22 +74,22 @@
     .runtext-bar:hover .runtext-track {
       animation-play-state: paused;
     }
-    .runtext-badge {
+    .runtext-sticker {
       display: inline-block;
-      background: rgba(251, 191, 36, 0.15);
-      color: var(--amber);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      padding: 1px 7px;
-      border-radius: 4px;
+      background: var(--accent-amber);
+      color: var(--ink);
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-weight: 800;
       font-size: 11px;
-      font-weight: 700;
       margin-right: 8px;
+      transform: rotate(-2deg);
     }
     .runtext-track a {
-      color: var(--primary);
+      color: #fde047;
       font-weight: 700;
       text-decoration: none;
-      border-bottom: 1px dashed var(--primary);
+      border-bottom: 2px dashed #fde047;
       padding-bottom: 1px;
       transition: 0.2s;
     }
@@ -96,19 +102,18 @@
       100% { transform: translateX(-100%); }
     }
 
-    /* NAVBAR */
+    /* NAVBAR ALA CATATAN KERTAS */
     header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(6, 9, 19, 0.78);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(253, 251, 247, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px dashed #cbd5e1;
       padding: 16px 24px;
       position: sticky;
       top: 0;
       z-index: 20;
     }
     .container {
-      max-width: 1020px;
+      max-width: 980px;
       margin: 0 auto;
       width: 100%;
     }
@@ -117,38 +122,39 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.2));
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: var(--primary);
+      width: 44px;
+      height: 44px;
+      background: var(--accent-amber-bg);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px 16px 10px 14px;
+      box-shadow: 3px 3px 0px var(--ink);
+      color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 16px;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.18);
+      font-size: 17px;
+      transform: rotate(-3deg);
     }
     .brand-title {
-      font-size: 18px;
-      font-weight: 800;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
       letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #ffffff, #a7f3d0);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      line-height: 1;
     }
     .brand-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
       margin-top: 2px;
     }
     .nav-links {
@@ -158,29 +164,47 @@
     }
     .nav-pill {
       text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      color: var(--text);
-      background: rgba(15, 23, 42, 0.6);
-      transition: all 0.25s ease;
+      border-radius: 10px 14px 12px 10px;
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      background: #ffffff;
+      box-shadow: 3px 3px 0px var(--ink);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
     .nav-pill:hover {
-      border-color: var(--primary);
-      background: rgba(16, 185, 129, 0.1);
-      color: #ffffff;
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px var(--ink);
+      background: #f8fafc;
+    }
+    .nav-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
     }
     .nav-pill-amber {
-      border-color: rgba(251, 191, 36, 0.35);
-      color: var(--amber);
-      background: rgba(251, 191, 36, 0.06);
+      background: var(--accent-amber-bg);
     }
     .nav-pill-amber:hover {
-      border-color: var(--amber);
-      background: rgba(251, 191, 36, 0.16);
-      color: #ffffff;
+      background: #fde68a;
+    }
+
+    /* DEKORASI PARASUT MELAYANG (ALA PARACHUTE PANIC) */
+    .parachute-doodle {
+      position: fixed;
+      right: 5%;
+      top: 130px;
+      width: 68px;
+      height: 68px;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 1;
+      animation: float-sway 6s ease-in-out infinite;
+    }
+    @keyframes float-sway {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(14px) rotate(6deg); }
     }
 
     /* HERO SECTION */
@@ -188,149 +212,150 @@
       flex: 1;
       display: flex;
       align-items: center;
-      padding: 48px 24px;
+      padding: 44px 24px;
+      position: relative;
+      z-index: 5;
     }
     .hero-box {
       width: 100%;
     }
-    .status-pill {
+    .paper-tag {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--secondary);
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--primary);
-      box-shadow: 0 0 8px var(--primary);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--accent-blue-bg);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0px var(--ink);
+      padding: 5px 14px;
+      border-radius: 8px 14px 10px 12px;
+      margin-bottom: 16px;
+      transform: rotate(-1deg);
     }
     .hero-title {
-      font-size: clamp(28px, 4.5vw, 44px);
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: -0.5px;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--ink);
       margin-bottom: 14px;
-      color: #ffffff;
     }
     .hero-title span {
-      background: linear-gradient(90deg, var(--primary), var(--secondary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      background: linear-gradient(180deg, transparent 58%, #fde047 58%);
+      padding: 0 6px;
     }
     .hero-desc {
       font-size: 15.5px;
-      color: var(--text-muted);
+      color: var(--ink-muted);
       max-width: 650px;
       line-height: 1.65;
-      margin-bottom: 40px;
+      margin-bottom: 38px;
+      font-weight: 500;
     }
     .hero-desc code {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.08);
-      padding: 2px 6px;
-      border-radius: 4px;
+      color: var(--ink);
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      padding: 1px 6px;
+      border-radius: 6px;
       font-size: 13.5px;
     }
 
-    /* MODULE CARDS */
+    /* MODULE CARDS (POTONGAN KERTAS SKETSA) */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 24px;
+      gap: 28px;
     }
     .menu-card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px 24px 16px 22px;
       padding: 28px;
       text-decoration: none;
       color: inherit;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s, box-shadow 0.28s, background 0.28s;
+      box-shadow: 6px 6px 0px var(--ink);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
       position: relative;
     }
+    /* Efek Selotip (Tape) di atas kartu */
+    .menu-card::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 90px;
+      height: 22px;
+      background: rgba(253, 224, 71, 0.72);
+      border: 1.5px solid rgba(30, 41, 59, 0.35);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .card-firmware::before {
+      transform: translateX(-50%) rotate(2.5deg);
+      background: rgba(186, 230, 253, 0.78);
+    }
+
     .menu-card:hover {
-      transform: translateY(-6px);
-      background: var(--surface-hover);
-    }
-    .card-flasher:hover {
-      border-color: rgba(16, 185, 129, 0.6);
-      box-shadow: 0 18px 40px -12px var(--primary-glow);
-    }
-    .card-firmware:hover {
-      border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 18px 40px -12px var(--secondary-glow);
+      transform: translate(-3px, -4px);
+      box-shadow: 9px 10px 0px var(--ink);
     }
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      margin-top: 6px;
     }
     .card-badge {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 8px;
-      letter-spacing: 0.3px;
+      padding: 5px 12px;
+      border-radius: 8px 12px 10px 8px;
+      border: 2px solid var(--ink);
+      color: var(--ink);
     }
     .card-flasher .card-badge {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--primary);
+      background: var(--accent-green-bg);
     }
     .card-firmware .card-badge {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--secondary);
+      background: var(--accent-blue-bg);
     }
     .card-tag {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
     }
     .card-title {
-      font-size: 21px;
+      font-size: 26px;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--ink);
       margin-bottom: 10px;
+      line-height: 1.15;
     }
     .card-text {
       font-size: 14px;
-      color: var(--text-muted);
+      color: var(--ink-muted);
       line-height: 1.65;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .card-text code {
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink);
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
       font-size: 12.5px;
     }
     .card-specs {
       list-style: none;
-      margin-bottom: 28px;
-      font-size: 13px;
-      color: #cbd5e1;
+      margin-bottom: 26px;
+      font-size: 13.5px;
+      color: var(--ink);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -340,18 +365,17 @@
       align-items: flex-start;
       gap: 10px;
       line-height: 1.45;
+      font-weight: 500;
     }
     .card-flasher .card-specs li::before {
-      content: "✦";
-      color: var(--primary);
-      font-size: 12px;
-      margin-top: 1px;
+      content: "✔";
+      color: var(--accent-green);
+      font-weight: 800;
     }
     .card-firmware .card-specs li::before {
-      content: "✦";
-      color: var(--secondary);
-      font-size: 12px;
-      margin-top: 1px;
+      content: "✔";
+      color: var(--accent-blue);
+      font-weight: 800;
     }
     .card-cta {
       display: flex;
@@ -359,41 +383,54 @@
       justify-content: center;
       gap: 8px;
       padding: 13px 16px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 700;
-      transition: opacity 0.2s, transform 0.2s;
+      border-radius: 10px 14px 12px 10px;
+      border: 2px solid var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .menu-card:hover .card-cta {
-      opacity: 0.95;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
     }
     .card-flasher .card-cta {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22;
+      background: #86efac;
     }
     .card-firmware .card-cta {
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      color: #082f49;
+      background: #7dd3fc;
     }
 
     /* FOOTER */
     footer {
-      border-top: 1px solid var(--border);
+      border-top: 2px dashed #cbd5e1;
       padding: 18px 24px;
-      font-size: 12px;
-      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
       text-align: center;
-      background: rgba(6, 9, 19, 0.6);
+      background: rgba(253, 251, 247, 0.85);
+    }
+
+    @media (max-width: 600px) {
+      body {
+        background-image:
+          repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px);
+      }
+      .parachute-doodle {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- RUNNING TEXT TOP BAR -->
+  <!-- RUNNING TEXT PITA ATAS -->
   <div class="runtext-bar">
     <div class="runtext-track">
-      <span class="runtext-badge mono">SUPPORT</span>
-      Suka dengan Tool &amp; Firmware di logngoprek.github.io? Dukung pengembangan &amp; traktir ngopi via QRIS di &rarr;
+      <span class="runtext-sticker">NGOPI YUK!</span>
+      Suka dengan Tool &amp; Firmware di logngoprek.github.io? Dukung ngoprek &amp; traktir ngopi via QRIS di &rarr;
       <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="mono">https://sociabuzz.com/logngoprek</a>
       &nbsp;&bull;&nbsp; Terima kasih atas dukungannya!
     </div>
@@ -405,8 +442,8 @@
       <div class="brand">
         <div class="logo mono">&gt;_</div>
         <div>
-          <p class="brand-title">LOGNGOPREK</p>
-          <p class="brand-sub mono">Hardware // Firmware &amp; Web Tools</p>
+          <p class="brand-title sketch-font">LOGNGOPREK.IO</p>
+          <p class="brand-sub">Sketchbook // Firmware &amp; Web Tools</p>
         </div>
       </div>
       <nav class="nav-links">
@@ -417,16 +454,25 @@
     </div>
   </header>
 
+  <!-- ILUSTRASI DOODLE PARASUT KERTAS -->
+  <svg class="parachute-doodle" viewBox="0 0 100 100" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 42 C15 15, 85 15, 85 42 Q68 36, 50 42 Q32 36, 15 42 Z" fill="#fef08a"/>
+    <path d="M35 40 C35 20, 65 20, 65 40" />
+    <line x1="18" y1="42" x2="45" y2="74" />
+    <line x1="50" y1="42" x2="50" y2="74" />
+    <line x1="82" y1="42" x2="55" y2="74" />
+    <rect x="42" y="74" width="16" height="14" rx="3" fill="#bae6fd"/>
+  </svg>
+
   <!-- MAIN CONTENT -->
   <main>
     <div class="container hero-box">
-      <div class="status-pill mono">
-        <span class="status-dot"></span>
-        SYSTEM ONLINE // SELECT MODULE
+      <div class="paper-tag">
+        ✏️ Catatan Ngoprek // Pilih Modul
       </div>
-      <h1 class="hero-title">Next-Gen <span>Microcontroller</span> &amp; Firmware Hub</h1>
+      <h1 class="hero-title sketch-font">Bengkel <span>Mikrokontroler</span> &amp; Firmware Hub</h1>
       <p class="hero-desc">
-        Pusat utilitas web mikrokontroler dan repositori binary firmware (<code class="mono">.bin</code>). Pilih modul di bawah untuk melakukan flashing langsung via USB browser atau mengunduh firmware siap pakai.
+        Pusat utilitas web mikrokontroler dan repositori binary firmware (<code class="mono">.bin</code>). Pilih catatan modul di bawah untuk melakukan flashing langsung via kabel USB browser atau mengunduh paket firmware siap pakai.
       </p>
 
       <div class="menu-grid">
@@ -437,7 +483,7 @@
               <span class="card-badge mono">⚡ WEB FLASHER</span>
               <span class="card-tag mono">WEB SERIAL API</span>
             </div>
-            <h2 class="card-title">ESP32 Web Flasher</h2>
+            <h2 class="card-title sketch-font">ESP32 Web Flasher</h2>
             <p class="card-text">
               Flash file firmware <code class="mono">.bin</code> langsung ke chip ESP32, ESP32-S3, S2, C3, dan C6 melalui kabel USB tanpa perlu menginstal aplikasi tambahan.
             </p>
@@ -457,7 +503,7 @@
               <span class="card-badge mono">⬇ FIRMWARE .BIN</span>
               <span class="card-tag mono">DIRECT REPO</span>
             </div>
-            <h2 class="card-title">Download Firmware</h2>
+            <h2 class="card-title sketch-font">Download Firmware</h2>
             <p class="card-text">
               Katalog distribusi file binary firmware (<code class="mono">.bin</code>) lengkap dengan informasi target chip, alamat offset flash, serta verifikasi checksum SHA-256.
             </p>
@@ -475,7 +521,7 @@
 
   <!-- FOOTER -->
   <footer class="mono">
-    LOGNGOPREK.GITHUB.IO // HARDWARE &amp; FIRMWARE TERMINAL
+    LOGNGOPREK.GITHUB.IO // SKETCHBOOK &amp; FIRMWARE LAB
   </footer>
 
 </body>
