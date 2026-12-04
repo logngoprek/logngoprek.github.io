@@ -225,7 +225,7 @@
         </div>
       </div>
 
-      <!-- Navigasi, Traktir Ngopi, Pilih Bahasa & Tombol Connect -->
+      <!-- Navigasi, Pilih Bahasa & Tombol Connect -->
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <a href="/interface/" id="nav-home" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-white text-[#1e293b] text-xs font-bold paper-btn">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
@@ -237,12 +237,8 @@
           <span>Gudang .BIN</span>
         </a>
 
-        <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" id="nav-coffee" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-[#fef3c7] hover:bg-[#fde68a] text-[#1e293b] text-xs font-extrabold paper-btn">
-          <span>☕ Traktir Ngopi</span>
-        </a>
-
-        <!-- Tombol Pilih Bahasa di Sebelah Kanan Traktir Ngopi -->
-        <button type="button" id="btn-lang-toggle" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language" class="inline-flex items-center gap-1 px-2.5 py-2 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] font-mono text-xs font-extrabold paper-btn">
+        <!-- Tombol Pilih Bahasa -->
+        <button type="button" id="btn-lang-toggle" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language" class="inline-flex items-center gap-1 px-2.5 py-2 bg-[#fef3c7] hover:bg-[#fde68a] text-[#1e293b] font-mono text-xs font-extrabold paper-btn">
           <span>🌐 ID | EN</span>
         </button>
 
@@ -652,7 +648,6 @@
         headerSub: 'Web Serial Hardware Programmer • v1.1',
         navHome: 'Beranda',
         navRepo: 'Gudang .BIN',
-        navCoffee: '☕ Traktir Ngopi',
         connectBtn: 'Hubungkan Perangkat',
         panelConnectBtn: 'Sambungkan Perangkat',
         disconnectBtn: 'Disconnect',
@@ -690,7 +685,6 @@
         headerSub: 'Web Serial Hardware Programmer • v1.1',
         navHome: 'Home',
         navRepo: '.BIN Repo',
-        navCoffee: '☕ Buy Me Coffee',
         connectBtn: 'Connect Device',
         panelConnectBtn: 'Connect Device',
         disconnectBtn: 'Disconnect',
@@ -800,7 +794,6 @@
       if (homeSpan) homeSpan.textContent = t.navHome;
       const repoSpan = document.querySelector('#nav-repo span');
       if (repoSpan) repoSpan.textContent = t.navRepo;
-      setText('nav-coffee', t.navCoffee);
 
       setText('sec1-title', t.sec1Title);
       setText('lbl-baudrate', t.lblBaudrate);
