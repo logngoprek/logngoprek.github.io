@@ -690,7 +690,7 @@
         <img id="qrisImage" class="qris-img" alt="Kode QRIS Traktir Ngopi logngoprek">
         <div id="qrisFallback" class="qris-fallback hidden">
           <div style="font-size:28px; margin-bottom:6px;">☕</div>
-          <p id="qris-fallback-msg">Gambar QRIS belum dapat dimuat dari <code class="mono">./interface/KODE%20QRIS.jpeg</code>. Pastikan file tersedia di repo.</p>
+          <p id="qris-fallback-msg">Gambar QRIS belum dapat dimuat dari https://logngoprek.github.io/interface/QRIS.jpeg.</p>
         </div>
         <p id="qris-caption" style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-top:10px;">
           Scan QRIS dengan aplikasi e-wallet atau m-banking favoritmu.
@@ -748,7 +748,7 @@
 
   <!-- SCRIPT QRIS + GANTI BAHASA (ID / EN) + SINKRONISASI GISCUS -->
   <script>
-    var QRIS_IMAGE_SRC = "./interface/KODE%20QRIS.jpeg";
+    var QRIS_IMAGE_SRC = "https://logngoprek.github.io/interface/QRIS.jpeg";
 
     function openQrisModal() {
       var img = document.getElementById("qrisImage");
@@ -769,9 +769,7 @@
           fb.classList.add("hidden");
           img.classList.remove("hidden");
         };
-        if (img.getAttribute("src") !== src) {
-          img.setAttribute("src", src);
-        }
+        img.setAttribute("src", src);
       }
 
       document.getElementById("qrisModal").classList.remove("hidden");
@@ -797,7 +795,7 @@
           langBtn: '🌐 ID | EN',
           qrisTitle: '☕ Traktir Ngopi // QRIS',
           qrisCaption: 'Scan QRIS dengan aplikasi e-wallet atau m-banking favoritmu.',
-          qrisFallbackMsg: 'Gambar QRIS belum dapat dimuat dari ./interface/KODE%20QRIS.jpeg. Pastikan file tersedia di repo.',
+          qrisFallbackMsg: 'Gambar QRIS belum dapat dimuat dari https://logngoprek.github.io/interface/QRIS.jpeg.',
           qrisSociabuzzBtn: 'Buka Sociabuzz →',
           qrisCloseBtn: 'Tutup',
           paperTag: '✏️ Catatan Ngoprek // Pilih Modul',
@@ -838,7 +836,7 @@
           langBtn: '🌐 EN | ID',
           qrisTitle: '☕ Buy Me Coffee // QRIS',
           qrisCaption: 'Scan the QRIS code with your favorite e-wallet or mobile banking app.',
-          qrisFallbackMsg: 'QRIS image could not load from ./interface/KODE%20QRIS.jpeg. Please check the file in your repo.',
+          qrisFallbackMsg: 'QRIS image could not load from https://logngoprek.github.io/interface/QRIS.jpeg.',
           qrisSociabuzzBtn: 'Open Sociabuzz →',
           qrisCloseBtn: 'Close',
           paperTag: '✏️ Tinker Notes // Select Module',
