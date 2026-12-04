@@ -171,9 +171,11 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .nav-pill {
       text-decoration: none;
+      font-family: inherit;
       font-size: 13.5px;
       font-weight: 700;
       padding: 8px 14px;
@@ -183,6 +185,10 @@
       background: #ffffff;
       box-shadow: 3px 3px 0px var(--ink);
       transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .nav-pill:hover {
       transform: translate(-2px, -2px);
@@ -198,6 +204,12 @@
     }
     .nav-pill-amber:hover {
       background: #fde68a;
+    }
+    .nav-pill-lang {
+      background: var(--accent-blue-bg);
+    }
+    .nav-pill-lang:hover {
+      background: #bae6fd;
     }
 
     /* HERO SECTION */
@@ -482,10 +494,10 @@
   <!-- RUNNING TEXT PITA ATAS -->
   <div class="runtext-bar">
     <div class="runtext-track">
-      <span class="runtext-sticker">NGOPI YUK!</span>
-      Suka dengan Tool &amp; Firmware di logngoprek.github.io? Dukung ngoprek &amp; traktir ngopi via QRIS di &rarr;
+      <span class="runtext-sticker" id="runtext-sticker">NGOPI YUK!</span>
+      <span id="runtext-msg">Suka dengan Tool &amp; Firmware di logngoprek.github.io? Dukung ngoprek &amp; traktir ngopi via QRIS di</span> &rarr;
       <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="mono">https://sociabuzz.com/logngoprek</a>
-      &nbsp;&bull;&nbsp; Terima kasih atas dukungannya!
+      &nbsp;&bull;&nbsp; <span id="runtext-thanks">Terima kasih atas dukungannya!</span>
     </div>
   </div>
 
@@ -496,13 +508,14 @@
         <div class="logo mono">&gt;_</div>
         <div>
           <p class="brand-title sketch-font">LOGNGOPREK.IO</p>
-          <p class="brand-sub">Sketchbook // Firmware &amp; Web Tools</p>
+          <p class="brand-sub" id="brand-sub">Sketchbook // Firmware &amp; Web Tools</p>
         </div>
       </div>
       <nav class="nav-links">
-        <a href="/Flasher/" class="nav-pill">⚡ Flasher</a>
-        <a href="/Repository/" class="nav-pill">⬇ Firmware</a>
-        <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="nav-pill nav-pill-amber">☕ Traktir Ngopi</a>
+        <a href="/Flasher/" class="nav-pill" id="nav-flasher">⚡ Flasher</a>
+        <a href="/Repository/" class="nav-pill" id="nav-repo">⬇ Firmware</a>
+        <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="nav-pill nav-pill-amber" id="nav-coffee">☕ Traktir Ngopi</a>
+        <button type="button" id="btn-lang-toggle" class="nav-pill nav-pill-lang mono" aria-label="Ganti Bahasa / Switch Language">🌐 ID | EN</button>
       </nav>
     </div>
   </header>
@@ -510,11 +523,11 @@
   <!-- MAIN CONTENT -->
   <main>
     <div class="container hero-box">
-      <div class="paper-tag">
+      <div class="paper-tag" id="paper-tag">
         ✏️ Catatan Ngoprek // Pilih Modul
       </div>
-      <h1 class="hero-title sketch-font">Bengkel <span>Mikrokontroler</span> &amp; Firmware Hub</h1>
-      <p class="hero-desc">
+      <h1 class="hero-title sketch-font" id="hero-title">Bengkel <span>Mikrokontroler</span> &amp; Firmware Hub</h1>
+      <p class="hero-desc" id="hero-desc">
         Pusat utilitas web mikrokontroler dan repositori binary firmware (<code class="mono">.bin</code>). Pilih catatan modul di bawah untuk melakukan flashing langsung via kabel USB browser atau mengunduh paket firmware siap pakai.
       </p>
 
@@ -523,40 +536,40 @@
         <a href="/Flasher/" class="menu-card card-flasher">
           <div>
             <div class="card-top">
-              <span class="card-badge mono">⚡ WEB FLASHER</span>
+              <span class="card-badge mono" id="flasher-badge">⚡ WEB FLASHER</span>
               <span class="card-tag mono">WEB SERIAL API</span>
             </div>
-            <h2 class="card-title sketch-font">ESP32 Web Flasher</h2>
-            <p class="card-text">
+            <h2 class="card-title sketch-font" id="flasher-title">ESP32 Web Flasher</h2>
+            <p class="card-text" id="flasher-desc">
               Flash file firmware <code class="mono">.bin</code> langsung ke chip ESP32, ESP32-S3, S2, C3, dan C6 melalui kabel USB tanpa perlu menginstal aplikasi tambahan.
             </p>
-            <ul class="card-specs">
+            <ul class="card-specs" id="flasher-specs">
               <li>Deteksi otomatis jenis chip, MAC address &amp; kapasitas Flash</li>
               <li>Preset partisi <span class="mono">0x0</span> (Merged) &amp; Multi-Partisi</li>
               <li>Terintegrasi UART Serial Monitor &amp; Erase Flash</li>
             </ul>
           </div>
-          <span class="card-cta">Buka ESP32 Web Flasher &rarr;</span>
+          <span class="card-cta" id="flasher-cta">Buka ESP32 Web Flasher &rarr;</span>
         </a>
 
         <!-- MODUL 2: DOWNLOAD FIRMWARE -->
         <a href="/Repository/" class="menu-card card-firmware">
           <div>
             <div class="card-top">
-              <span class="card-badge mono">⬇ FIRMWARE .BIN</span>
+              <span class="card-badge mono" id="repo-badge">⬇ FIRMWARE .BIN</span>
               <span class="card-tag mono">DIRECT REPO</span>
             </div>
-            <h2 class="card-title sketch-font">Download Firmware</h2>
-            <p class="card-text">
+            <h2 class="card-title sketch-font" id="repo-title">Download Firmware</h2>
+            <p class="card-text" id="repo-desc">
               Katalog distribusi file binary firmware (<code class="mono">.bin</code>) lengkap dengan informasi target chip, alamat offset flash, serta verifikasi checksum SHA-256.
             </p>
-            <ul class="card-specs">
+            <ul class="card-specs" id="repo-specs">
               <li>Unduhan langsung file <span class="mono">.bin</span> siap flash</li>
               <li>Filter cepat berdasarkan seri mikrokontroler ESP32</li>
               <li>Dilengkapi catatan rilis &amp; panduan alamat offset</li>
             </ul>
           </div>
-          <span class="card-cta">Buka Repository Firmware &rarr;</span>
+          <span class="card-cta" id="repo-cta">Buka Repository Firmware &rarr;</span>
         </a>
       </div>
     </div>
@@ -568,31 +581,34 @@
       <div class="comment-panel">
         <div class="comment-panel-header">
           <div>
-            <h2 class="comment-panel-title sketch-font">💬 Kolom Komentar</h2>
-            <p class="comment-panel-sub">
+            <h2 class="comment-panel-title sketch-font" id="comment-title">💬 Kolom Komentar</h2>
+            <p class="comment-panel-sub" id="comment-sub">
               Semua komentar terbuka untuk dibaca siapa saja.
             </p>
           </div>
           <span class="comment-public-badge mono">GISCUS</span>
         </div>
 
-        <script src="https://giscus.app/client.js"
-                data-repo="logngoprek/logngoprek.github.io"
-                data-repo-id="R_kgDOWFCq7A"
-                data-category="General"
-                data-category-id="DIC_kwDOWFCq7M4DMqzp"
-                data-mapping="specific"
-                data-term="Komentar logngoprek.github.io"
-                data-strict="0"
-                data-reactions-enabled="1"
-                data-emit-metadata="0"
-                data-input-position="top"
-                data-theme="light"
-                data-lang="id"
-                data-loading="lazy"
-                crossorigin="anonymous"
-                async>
-        </script>
+        <div id="giscus-slot">
+          <script id="giscus-script"
+                  src="https://giscus.app/client.js"
+                  data-repo="logngoprek/logngoprek.github.io"
+                  data-repo-id="R_kgDOWFCq7A"
+                  data-category="General"
+                  data-category-id="DIC_kwDOWFCq7M4DMqzp"
+                  data-mapping="specific"
+                  data-term="Komentar logngoprek.github.io"
+                  data-strict="0"
+                  data-reactions-enabled="1"
+                  data-emit-metadata="0"
+                  data-input-position="top"
+                  data-theme="light"
+                  data-lang="id"
+                  data-loading="lazy"
+                  crossorigin="anonymous"
+                  async>
+          </script>
+        </div>
       </div>
     </div>
   </section>
@@ -601,6 +617,176 @@
   <footer class="mono">
     LOGNGOPREK.GITHUB.IO // SKETCHBOOK &amp; FIRMWARE LAB
   </footer>
+
+  <!-- SCRIPT GANTI BAHASA (ID / EN) + SINKRONISASI GISCUS -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'logngoprek_lang';
+      const translations = {
+        id: {
+          htmlLang: 'id',
+          runtextSticker: 'NGOPI YUK!',
+          runtextMsg: 'Suka dengan Tool & Firmware di logngoprek.github.io? Dukung ngoprek & traktir ngopi via QRIS di',
+          runtextThanks: 'Terima kasih atas dukungannya!',
+          brandSub: 'Sketchbook // Firmware & Web Tools',
+          navFlasher: '⚡ Flasher',
+          navRepo: '⬇ Firmware',
+          navCoffee: '☕ Traktir Ngopi',
+          langBtn: '🌐 ID | EN',
+          paperTag: '✏️ Catatan Ngoprek // Pilih Modul',
+          heroTitle: 'Bengkel <span>Mikrokontroler</span> &amp; Firmware Hub',
+          heroDesc: 'Pusat utilitas web mikrokontroler dan repositori binary firmware (<code class="mono">.bin</code>). Pilih catatan modul di bawah untuk melakukan flashing langsung via kabel USB browser atau mengunduh paket firmware siap pakai.',
+          flasherBadge: '⚡ WEB FLASHER',
+          flasherTitle: 'ESP32 Web Flasher',
+          flasherDesc: 'Flash file firmware <code class="mono">.bin</code> langsung ke chip ESP32, ESP32-S3, S2, C3, dan C6 melalui kabel USB tanpa perlu menginstal aplikasi tambahan.',
+          flasherSpecs: [
+            'Deteksi otomatis jenis chip, MAC address &amp; kapasitas Flash',
+            'Preset partisi <span class="mono">0x0</span> (Merged) &amp; Multi-Partisi',
+            'Terintegrasi UART Serial Monitor &amp; Erase Flash'
+          ],
+          flasherCta: 'Buka ESP32 Web Flasher &rarr;',
+          repoBadge: '⬇ FIRMWARE .BIN',
+          repoTitle: 'Download Firmware',
+          repoDesc: 'Katalog distribusi file binary firmware (<code class="mono">.bin</code>) lengkap dengan informasi target chip, alamat offset flash, serta verifikasi checksum SHA-256.',
+          repoSpecs: [
+            'Unduhan langsung file <span class="mono">.bin</span> siap flash',
+            'Filter cepat berdasarkan seri mikrokontroler ESP32',
+            'Dilengkapi catatan rilis &amp; panduan alamat offset'
+          ],
+          repoCta: 'Buka Repository Firmware &rarr;',
+          commentTitle: '💬 Kolom Komentar',
+          commentSub: 'Semua komentar terbuka untuk dibaca siapa saja.',
+          giscusLang: 'id'
+        },
+        en: {
+          htmlLang: 'en',
+          runtextSticker: 'BUY ME COFFEE!',
+          runtextMsg: 'Enjoying the tools & firmware on logngoprek.github.io? Support tinkering & buy a coffee via QRIS at',
+          runtextThanks: 'Thanks for your support!',
+          brandSub: 'Sketchbook // Firmware & Web Tools',
+          navFlasher: '⚡ Flasher',
+          navRepo: '⬇ Firmware',
+          navCoffee: '☕ Buy Me Coffee',
+          langBtn: '🌐 EN | ID',
+          paperTag: '✏️ Tinker Notes // Select Module',
+          heroTitle: '<span>Microcontroller</span> Workshop &amp; Firmware Hub',
+          heroDesc: 'Web microcontroller utilities and binary firmware (<code class="mono">.bin</code>) repository. Pick a module card below to flash directly over USB in your browser or download ready-to-flash firmware.',
+          flasherBadge: '⚡ WEB FLASHER',
+          flasherTitle: 'ESP32 Web Flasher',
+          flasherDesc: 'Flash <code class="mono">.bin</code> firmware directly to ESP32, ESP32-S3, S2, C3, and C6 chips over USB without installing extra software.',
+          flasherSpecs: [
+            'Auto-detect chip type, MAC address &amp; Flash size',
+            '<span class="mono">0x0</span> (Merged) &amp; Multi-Partition presets',
+            'Built-in UART Serial Monitor &amp; Erase Flash'
+          ],
+          flasherCta: 'Open ESP32 Web Flasher &rarr;',
+          repoBadge: '⬇ FIRMWARE .BIN',
+          repoTitle: 'Download Firmware',
+          repoDesc: 'Binary firmware (<code class="mono">.bin</code>) catalog with target chip details, flash offset addresses, and SHA-256 checksum verification.',
+          repoSpecs: [
+            'Direct download of ready-to-flash <span class="mono">.bin</span> files',
+            'Quick filter by ESP32 microcontroller series',
+            'Includes release notes &amp; offset address guide'
+          ],
+          repoCta: 'Open Firmware Repository &rarr;',
+          commentTitle: '💬 Comments',
+          commentSub: 'All comments are publicly readable.',
+          giscusLang: 'en'
+        }
+      };
+
+      function updateGiscusLang(langCode) {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage(
+            {
+              giscus: {
+                setConfig: {
+                  lang: langCode
+                }
+              }
+            },
+            'https://giscus.app'
+          );
+          return;
+        }
+        const scriptTag = document.getElementById('giscus-script');
+        if (scriptTag) {
+          scriptTag.setAttribute('data-lang', langCode);
+        }
+      }
+
+      function applyLanguage(lang) {
+        const t = translations[lang] || translations.id;
+        document.documentElement.lang = t.htmlLang;
+
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        const setHtml = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = val;
+        };
+
+        setText('runtext-sticker', t.runtextSticker);
+        setText('runtext-msg', t.runtextMsg);
+        setText('runtext-thanks', t.runtextThanks);
+        setText('brand-sub', t.brandSub);
+        setText('nav-flasher', t.navFlasher);
+        setText('nav-repo', t.navRepo);
+        setText('nav-coffee', t.navCoffee);
+        setText('btn-lang-toggle', t.langBtn);
+        setText('paper-tag', t.paperTag);
+        setHtml('hero-title', t.heroTitle);
+        setHtml('hero-desc', t.heroDesc);
+        setText('flasher-badge', t.flasherBadge);
+        setText('flasher-title', t.flasherTitle);
+        setHtml('flasher-desc', t.flasherDesc);
+        setHtml('flasher-cta', t.flasherCta);
+        setText('repo-badge', t.repoBadge);
+        setText('repo-title', t.repoTitle);
+        setHtml('repo-desc', t.repoDesc);
+        setHtml('repo-cta', t.repoCta);
+        setText('comment-title', t.commentTitle);
+        setText('comment-sub', t.commentSub);
+
+        const flasherSpecsEl = document.getElementById('flasher-specs');
+        if (flasherSpecsEl) {
+          flasherSpecsEl.innerHTML = t.flasherSpecs.map(item => `<li>${item}</li>`).join('');
+        }
+
+        const repoSpecsEl = document.getElementById('repo-specs');
+        if (repoSpecsEl) {
+          repoSpecsEl.innerHTML = t.repoSpecs.map(item => `<li>${item}</li>`).join('');
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEY, lang);
+        } catch (_) {}
+
+        updateGiscusLang(t.giscusLang);
+      }
+
+      let currentLang = 'id';
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === 'en' || saved === 'id') {
+          currentLang = saved;
+        }
+      } catch (_) {}
+
+      const langBtn = document.getElementById('btn-lang-toggle');
+      if (langBtn) {
+        langBtn.addEventListener('click', () => {
+          currentLang = currentLang === 'id' ? 'en' : 'id';
+          applyLanguage(currentLang);
+        });
+      }
+
+      applyLanguage(currentLang);
+    })();
+  </script>
 
   <!-- SCRIPT ANIMASI GEDUNG KIRI & STICKMAN HACKER ESP32-S3 KANAN -->
   <script>
