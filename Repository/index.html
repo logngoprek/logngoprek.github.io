@@ -204,11 +204,20 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .btn-home {
       background: #ffffff;
       padding: 8px 13px;
       font-size: 12.5px;
+    }
+    .btn-lang {
+      background: var(--blue-bg);
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .btn-lang:hover {
+      background: var(--blue-btn);
     }
     .btn-admin {
       background: var(--amber-btn);
@@ -606,10 +615,10 @@
   <!-- RUNNING TEXT PITA ATAS -->
   <div class="runtext-bar">
     <div class="runtext-track">
-      <span class="runtext-sticker">NGOPI YUK!</span>
-      Suka dengan Tool &amp; Firmware di logngoprek.github.io? Dukung ngoprek &amp; traktir ngopi via QRIS di →
+      <span class="runtext-sticker" id="runtext-sticker">NGOPI YUK!</span>
+      <span id="runtext-msg">Suka dengan Tool &amp; Firmware di logngoprek.github.io? Dukung ngoprek &amp; traktir ngopi via QRIS di</span> &rarr;
       <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="mono">https://sociabuzz.com/logngoprek</a>
-      &nbsp;•&nbsp; Terima kasih atas dukungannya!
+      &nbsp;&bull;&nbsp; <span id="runtext-thanks">Terima kasih atas dukungannya!</span>
     </div>
   </div>
 
@@ -620,13 +629,14 @@
         <a href="https://logngoprek.github.io/" class="logo-box mono" title="Kembali ke Beranda">&gt;_</a>
         <div>
           <h1 class="sketch-font">FIRMWARE <span>.BIN</span></h1>
-          <p class="sub">Gudang Firmware ESP32</p>
+          <p class="sub" id="header-sub">Gudang Firmware ESP32</p>
         </div>
       </div>
       <div class="nav-actions">
-        <a href="https://logngoprek.github.io/" class="paper-btn btn-home">← Home</a>
-        <a href="https://logngoprek.github.io/esp32-flasher/" class="paper-btn btn-home">⚡ Web Flasher</a>
-        <button type="button" class="btn-admin" onclick="openLogin()">⚙ Admin Link Manager</button>
+        <a href="https://logngoprek.github.io/" class="paper-btn btn-home" id="nav-home">&larr; Home</a>
+        <a href="https://logngoprek.github.io/esp32-flasher/" class="paper-btn btn-home" id="nav-flasher">&#9889; Web Flasher</a>
+        <button type="button" id="btn-lang-toggle" class="btn-lang mono" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language">🌐 ID | EN</button>
+        <button type="button" class="btn-admin" id="btn-admin" onclick="openLogin()">&#9881; Admin Link Manager</button>
       </div>
     </div>
   </header>
@@ -636,7 +646,7 @@
     <div class="toolbar">
       <input type="text" id="searchInput" oninput="renderCards()" placeholder="🔍 Cari nama firmware, versi, atau chip..." value="">
       <select id="chipFilter" onchange="renderCards()">
-        <option value="ALL">Chip: Semua Target</option>
+        <option value="ALL" id="opt-chip-all">Chip: Semua Target</option>
         <option value="ESP32-S3">ESP32-S3</option>
         <option value="ESP32">ESP32 (Classic)</option>
         <option value="ESP32-C3">ESP32-C3</option>
@@ -644,7 +654,7 @@
         <option value="ESP32-S2">ESP32-S2</option>
       </select>
       <div class="stat-box">
-        <span>Total Firmware:</span>
+        <span id="lbl-total-fw">Total Firmware:</span>
         <strong id="totalCount" class="mono" style="color:#15803d;">2 FILE</strong>
       </div>
     </div>
@@ -653,10 +663,10 @@
     <section class="vault-section">
       <div class="section-banner screen-banner">
         <div class="section-title-group">
-          <div class="section-icon">🖥️</div>
+          <div class="section-icon">&#128421;</div>
           <div>
-            <h2 class="sketch-font">1. Firmware + Layar (TFT / OLED / LCD)</h2>
-            <p>Khusus perangkat ESP32 yang terpasang modul layar display eksternal</p>
+            <h2 class="sketch-font" id="sec1-title">1. Firmware + Layar (TFT / OLED / LCD)</h2>
+            <p id="sec1-desc">Khusus perangkat ESP32 yang terpasang modul layar display eksternal</p>
           </div>
         </div>
         <span id="screenCountBadge" class="section-pill">1 FILE</span>
@@ -672,10 +682,10 @@
     <section class="vault-section">
       <div class="section-banner board-banner">
         <div class="section-title-group">
-          <div class="section-icon">🔌</div>
+          <div class="section-icon">&#128268;</div>
           <div>
-            <h2 class="sketch-font">2. Firmware ESP Saja (Tanpa Layar)</h2>
-            <p>Khusus board ESP32 standalone / headless tanpa modul layar</p>
+            <h2 class="sketch-font" id="sec2-title">2. Firmware ESP Saja (Tanpa Layar)</h2>
+            <p id="sec2-desc">Khusus board ESP32 standalone / headless tanpa modul layar</p>
           </div>
         </div>
         <span id="boardCountBadge" class="section-pill">1 FILE</span>
@@ -693,7 +703,7 @@
     <div class="modal-box" style="max-width:410px; background:#fef9c3;">
       <div class="modal-head" style="border-bottom-color:rgba(30,41,59,0.2);">
         <strong class="sketch-font" style="font-size:22px; color:var(--ink);">🔑 Login Admin Vault</strong>
-        <button type="button" onclick="closeLogin()" style="padding:4px 9px; font-size:11px; background:#fff;">✕</button>
+        <button type="button" onclick="closeLogin()" style="padding:4px 9px; font-size:11px; background:#fff;">&#10005;</button>
       </div>
       <p style="font-size:12.5px; font-weight:600; margin-bottom:10px; color:var(--ink-muted);">
         Masukkan password admin untuk mengelola link firmware <code>.bin</code>:
@@ -721,7 +731,7 @@
         </div>
         <div style="display:flex; gap:6px;">
           <button type="button" onclick="logoutAdmin()" class="btn-danger">Logout</button>
-          <button type="button" onclick="closeStudio()" class="btn-home" style="padding:6px 10px; font-size:11px;">✕ Tutup</button>
+          <button type="button" onclick="closeStudio()" class="btn-home" style="padding:6px 10px; font-size:11px;">&#10005; Tutup</button>
         </div>
       </div>
 
@@ -738,8 +748,8 @@
           <div>
             <label style="color:#0369a1;">2. Tempat Download / Kategori Hardware:</label>
             <select id="inCategory">
-              <option value="screen">🖥️ Dengan Layar (TFT / OLED / LCD)</option>
-              <option value="board">🔌 ESP Saja (Tanpa Layar)</option>
+              <option value="screen">&#128421; Dengan Layar (TFT / OLED / LCD)</option>
+              <option value="board">&#128268; ESP Saja (Tanpa Layar)</option>
             </select>
           </div>
           <div>
@@ -799,7 +809,7 @@
         <span style="font-size:11.5px; font-weight:600; flex:1; min-width:210px; line-height:1.45;">
           Klik tombol ini untuk mengunduh <strong>index.html</strong> baru, lalu timpa isi file <code class="mono">index.html</code> di GitHub Anda agar tersimpan permanen:
         </span>
-        <button type="button" onclick="exportHtmlFile()" class="btn-cyan">⬇ Download index.html Baru</button>
+        <button type="button" onclick="exportHtmlFile()" class="btn-cyan">&#11015; Download index.html Baru</button>
       </div>
     </div>
   </div>
@@ -842,8 +852,108 @@
   </script>
 
   <script>
+    var LANG_STORAGE_KEY = "logngoprek_lang";
     var ADMIN_PASS = "cyberzic";
+    var currentLang = "id";
     var firmwareList = [];
+
+    var REPO_I18N = {
+      id: {
+        htmlLang: "id",
+        langBtn: "🌐 ID | EN",
+        runtextSticker: "NGOPI YUK!",
+        runtextMsg: "Suka dengan Tool & Firmware di logngoprek.github.io? Dukung ngoprek & traktir ngopi via QRIS di",
+        runtextThanks: "Terima kasih atas dukungannya!",
+        headerSub: "Gudang Firmware ESP32",
+        navHome: "← Home",
+        navFlasher: "⚡ Web Flasher",
+        btnAdmin: "⚙ Admin Link Manager",
+        searchPlaceholder: "🔍 Cari nama firmware, versi, atau chip...",
+        chipAll: "Chip: Semua Target",
+        lblTotalFw: "Total Firmware:",
+        sec1Title: "1. Firmware + Layar (TFT / OLED / LCD)",
+        sec1Desc: "Khusus perangkat ESP32 yang terpasang modul layar display eksternal",
+        sec2Title: "2. Firmware ESP Saja (Tanpa Layar)",
+        sec2Desc: "Khusus board ESP32 standalone / headless tanpa modul layar",
+        fileSuffix: " FILE",
+        screenBadge: "🖥️ + LAYAR",
+        boardBadge: "🔌 ESP SAJA",
+        dlBtn: "⬇ Download .BIN",
+        copyBtn: "Copy Link",
+        screenEmpty: "Belum ada file firmware kategori <strong>Dengan Layar</strong> yang sesuai filter.",
+        boardEmpty: "Belum ada file firmware kategori <strong>ESP Saja (Tanpa Layar)</strong>. Tambahkan melalui <strong>Admin Link Manager</strong>."
+      },
+      en: {
+        htmlLang: "en",
+        langBtn: "🌐 EN | ID",
+        runtextSticker: "BUY ME COFFEE!",
+        runtextMsg: "Enjoying the tools & firmware on logngoprek.github.io? Support tinkering & buy a coffee via QRIS at",
+        runtextThanks: "Thanks for your support!",
+        headerSub: "ESP32 Firmware Repository",
+        navHome: "← Home",
+        navFlasher: "⚡ Web Flasher",
+        btnAdmin: "⚙ Admin Link Manager",
+        searchPlaceholder: "🔍 Search firmware name, version, or chip...",
+        chipAll: "Chip: All Targets",
+        lblTotalFw: "Total Firmware:",
+        sec1Title: "1. Firmware + Display (TFT / OLED / LCD)",
+        sec1Desc: "For ESP32 devices paired with an external display module",
+        sec2Title: "2. Standalone ESP Firmware (No Display)",
+        sec2Desc: "For headless ESP32 boards without an external display module",
+        fileSuffix: " FILES",
+        screenBadge: "🖥️ + DISPLAY",
+        boardBadge: "🔌 ESP ONLY",
+        dlBtn: "⬇ Download .BIN",
+        copyBtn: "Copy Link",
+        screenEmpty: "No <strong>With Display</strong> firmware matches the current filter.",
+        boardEmpty: "No <strong>Standalone ESP (No Display)</strong> firmware yet. Add via <strong>Admin Link Manager</strong>."
+      }
+    };
+
+    function applyLanguage(lang) {
+      currentLang = (lang === "en" || lang === "id") ? lang : "id";
+      var t = REPO_I18N[currentLang];
+      document.documentElement.lang = t.htmlLang;
+
+      var setText = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      var setHtml = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = val;
+      };
+
+      setText("btn-lang-toggle", t.langBtn);
+      setText("runtext-sticker", t.runtextSticker);
+      setText("runtext-msg", t.runtextMsg);
+      setText("runtext-thanks", t.runtextThanks);
+      setText("header-sub", t.headerSub);
+      setText("nav-home", t.navHome);
+      setText("nav-flasher", t.navFlasher);
+      setText("btn-admin", t.btnAdmin);
+      setText("opt-chip-all", t.chipAll);
+      setText("lbl-total-fw", t.lblTotalFw);
+      setText("sec1-title", t.sec1Title);
+      setText("sec1-desc", t.sec1Desc);
+      setText("sec2-title", t.sec2Title);
+      setText("sec2-desc", t.sec2Desc);
+      setHtml("screenEmpty", t.screenEmpty);
+      setHtml("boardEmpty", t.boardEmpty);
+
+      var searchEl = document.getElementById("searchInput");
+      if (searchEl) searchEl.placeholder = t.searchPlaceholder;
+
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      } catch (_) {}
+
+      renderCards();
+    }
+
+    function toggleLanguage() {
+      applyLanguage(currentLang === "id" ? "en" : "id");
+    }
 
     function inferCategory(item) {
       if (item.category === "screen" || item.category === "board") {
@@ -864,7 +974,6 @@
           return it;
         });
       } catch (e) {
-        // Fallback otomatis jika ada karakter baris baru mentah di dalam JSON
         try {
           var sanitized = raw.replace(/[\r\n]+/g, "\\n");
           firmwareList = JSON.parse(sanitized).map(function(it) {
@@ -906,14 +1015,15 @@
     }
 
     function buildCardHtml(it) {
+      var t = REPO_I18N[currentLang] || REPO_I18N.id;
       var fname = it.filename || getFileName(it.url);
       var fullSha = it.sha256 || "N/A";
       var shortSha = fullSha.length > 16 ? fullSha.substring(0, 16) + "..." : fullSha;
       var isScreen = it.category === "screen";
       var cardClass = isScreen ? "card card-screen" : "card";
       var typeBadge = isScreen
-        ? '<span class="badge b-type-screen">🖥️ + LAYAR</span>'
-        : '<span class="badge b-type-board">🔌 ESP SAJA</span>';
+        ? '<span class="badge b-type-screen">' + t.screenBadge + '</span>'
+        : '<span class="badge b-type-board">' + t.boardBadge + '</span>';
 
       return '<div class="' + cardClass + '">' +
         '<div>' +
@@ -932,13 +1042,14 @@
           '</div>' +
         '</div>' +
         '<div class="card-actions">' +
-          '<a class="paper-btn btn-dl" href="' + esc(it.url) + '" download="' + esc(fname) + '" target="_blank" rel="noopener noreferrer">⬇ Download .BIN</a>' +
-          '<button type="button" class="btn-copy" data-copy="' + esc(it.url) + '" onclick="copyFromAttr(this)">Copy Link</button>' +
+          '<a class="paper-btn btn-dl" href="' + esc(it.url) + '" download="' + esc(fname) + '" target="_blank" rel="noopener noreferrer">' + t.dlBtn + '</a>' +
+          '<button type="button" class="btn-copy" data-copy="' + esc(it.url) + '" onclick="copyFromAttr(this)">' + t.copyBtn + '</button>' +
         '</div>' +
       '</div>';
     }
 
     function renderCards() {
+      var t = REPO_I18N[currentLang] || REPO_I18N.id;
       var screenGrid = document.getElementById("screenGrid");
       var screenEmpty = document.getElementById("screenEmpty");
       var boardGrid = document.getElementById("boardGrid");
@@ -960,9 +1071,9 @@
       var screenItems = filtered.filter(function(it) { return it.category === "screen"; });
       var boardItems = filtered.filter(function(it) { return it.category === "board"; });
 
-      document.getElementById("totalCount").textContent = filtered.length + " FILE";
-      document.getElementById("screenCountBadge").textContent = screenItems.length + " FILE";
-      document.getElementById("boardCountBadge").textContent = boardItems.length + " FILE";
+      document.getElementById("totalCount").textContent = filtered.length + t.fileSuffix;
+      document.getElementById("screenCountBadge").textContent = screenItems.length + t.fileSuffix;
+      document.getElementById("boardCountBadge").textContent = boardItems.length + t.fileSuffix;
 
       if (screenItems.length === 0) {
         screenGrid.innerHTML = "";
@@ -1174,6 +1285,12 @@
     }
 
     loadData();
+    try {
+      var savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+      if (savedLang === "en" || savedLang === "id") {
+        applyLanguage(savedLang);
+      }
+    } catch (_) {}
 
     // =====================================================================
     // ANIMASI STICKMAN BINGUNG MENCARI BUKU DI DALAM RUANGAN (SKETCHBOOK)
@@ -1556,4 +1673,3 @@
 
 
 </body></html>
-
