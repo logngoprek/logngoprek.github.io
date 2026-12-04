@@ -442,8 +442,8 @@
         </div>
       </div>
       <nav class="nav-links">
-        <a href="https://logngoprek.github.io/esp32-flasher/" class="nav-pill">⚡ Flasher</a>
-        <a href="https://logngoprek.github.io/firmware/" class="nav-pill">⬇ Firmware</a>
+        <a href="/Flasher/" class="nav-pill">⚡ Flasher</a>
+        <a href="/Repository/" class="nav-pill">⬇ Firmware</a>
         <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="nav-pill nav-pill-amber">☕ Traktir Ngopi</a>
       </nav>
     </div>
@@ -462,7 +462,7 @@
 
       <div class="menu-grid">
         <!-- MODUL 1: ESP32 WEB FLASHER -->
-        <a href="https://logngoprek.github.io/esp32-flasher/" class="menu-card card-flasher">
+        <a href="/Flasher/" class="menu-card card-flasher">
           <div>
             <div class="card-top">
               <span class="card-badge mono">⚡ WEB FLASHER</span>
@@ -482,7 +482,7 @@
         </a>
 
         <!-- MODUL 2: DOWNLOAD FIRMWARE -->
-        <a href="https://logngoprek.github.io/firmware/" class="menu-card card-firmware">
+        <a href="/Repository/" class="menu-card card-firmware">
           <div>
             <div class="card-top">
               <span class="card-badge mono">⬇ FIRMWARE .BIN</span>
@@ -513,6 +513,7 @@
   <script>
     (function () {
       const canvas = document.getElementById('hacker-scene-canvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
 
       let width = (canvas.width = window.innerWidth);
@@ -531,7 +532,15 @@
         ctx.lineJoin = 'round';
       }
 
-      // Paket data / sinyal hack yang ditembakkan dari kanan (ESP32-S3) ke kiri (Gedung)
+      function drawRoundedBox(x, y, w, h, r) {
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(x, y, w, h, r);
+        } else {
+          ctx.rect(x, y, w, h);
+        }
+      }
+
       class HackPacket {
         constructor(startX, startY, targetX, targetY) {
           const tags = ['0x0', '101', 'TX', 'ACK', '⚡', 'BIN', 'SSID'];
@@ -551,7 +560,6 @@
           this.progress += this.speed;
           const t = this.progress;
           this.x = this.startX + (this.targetX - this.startX) * t;
-          // Melengkung tinggi melewati atas area konten agar tidak mengganggu kartu
           this.y = this.startY + (this.targetY - this.startY) * t - Math.sin(t * Math.PI) * this.arcHeight;
         }
 
@@ -583,17 +591,14 @@
           this.quoteIdx = 0;
         }
 
-        // Hitung posisi aman di luar margin kiri dan kanan .container (max-width: 980px)
         getLayoutMetrics() {
           const containerWidth = Math.min(980, width - 48);
           const sideSpace = (width - containerWidth) / 2;
           const groundY = height - 54;
 
-          // Gedung di sisi KIRI (di dalam ruang margin kiri, jauh dari kartu)
           const buildingX = Math.max(18, sideSpace * 0.5 - 32);
           const buildingY = groundY;
 
-          // Hacker di sisi KANAN (di dalam ruang margin kanan, jauh dari kartu)
           const hackerX = Math.min(width - 42, width - sideSpace * 0.5 + 10);
           const hackerY = groundY;
 
@@ -604,13 +609,11 @@
           this.tick++;
           const layout = this.getLayoutMetrics();
 
-          // Hanya aktif jika ruang kosong di sisi kiri & kanan cukup lega (>= 105px)
           if (layout.sideSpace < 105) {
             this.packets = [];
             return;
           }
 
-          // Tembakkan paket sinyal dari modul ESP32-S3 (kanan) ke antena gedung (kiri)
           if (this.tick % 26 === 0) {
             this.packets.push(
               new HackPacket(
@@ -643,8 +646,6 @@
 
         draw() {
           const layout = this.getLayoutMetrics();
-
-          // Jika layar sempit dan tidak ada ruang samping di luar kartu, jangan gambar agar tidak menabrak kartu
           if (layout.sideSpace < 105) return;
 
           this.drawLeftTargetBuilding(layout.buildingX, layout.buildingY);
@@ -660,23 +661,19 @@
           const bWidth = 64;
           const bHeight = 104;
 
-          // Bayangan tinta gedung
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(4, -bHeight + 4, bWidth, bHeight);
 
-          // Badan utama gedung sketsa berdiri di atas garis footer
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.rect(0, -bHeight, bWidth, bHeight);
           ctx.fill();
           ctx.stroke();
 
-          // Pintu masuk gedung di bagian bawah
           ctx.fillStyle = '#cbd5e1';
           ctx.fillRect(25, -18, 14, 18);
           ctx.strokeRect(25, -18, 14, 18);
 
-          // Atap & Antena Pemancar Gedung
           ctx.beginPath();
           ctx.moveTo(14, -bHeight);
           ctx.lineTo(14, -bHeight - 10);
@@ -686,13 +683,11 @@
           ctx.fill();
           ctx.stroke();
 
-          // Tiang antena di atas atap
           ctx.beginPath();
           ctx.moveTo(32, -bHeight - 10);
           ctx.lineTo(32, -bHeight - 28);
           ctx.stroke();
 
-          // Ujung antena & gelombang sinyal masuk
           const isAlert = this.hackAlertTimer > 0;
           ctx.beginPath();
           ctx.arc(32, -bHeight - 30, 3.4, 0, Math.PI * 2);
@@ -708,7 +703,6 @@
             ctx.strokeStyle = '#1e293b';
           }
 
-          // Jendela-jendela gedung (menyala kuning stabilo #fde047 saat diretas!)
           const cols = 3;
           const rows = 4;
           const padX = 10;
@@ -746,16 +740,13 @@
           ctx.save();
           ctx.translate(x, y + breathe);
 
-          // Balon kata lucu di atas kepala hacker
           if (this.hackAlertTimer > 0) {
             this.drawSpeechBubble(this.quotes[this.quoteIdx]);
           }
 
-          // Menghadap ke KIRI (mengarah ke gedung di sisi kiri)
           ctx.scale(-1, 1);
           setInkStyle(0.92, 2.5);
 
-          // 1. KAKI BERDIRI TEGAP
           const hipY = -20;
           ctx.beginPath();
           ctx.moveTo(0, hipY);
@@ -769,7 +760,6 @@
           ctx.lineTo(11, 0);
           ctx.stroke();
 
-          // 2. BADAN BERDIRI
           const shoulderX = 2;
           const shoulderY = -39;
           ctx.beginPath();
@@ -777,9 +767,7 @@
           ctx.quadraticCurveTo(1, -29, shoulderX, shoulderY);
           ctx.stroke();
 
-          // Tas ransel hacker kuning dengan antena kecil
-          ctx.beginPath();
-          ctx.roundRect(-8, -37, 7, 14, 3);
+          drawRoundedBox(-8, -37, 7, 14, 3);
           ctx.fillStyle = '#fef08a';
           ctx.fill();
           ctx.stroke();
@@ -788,7 +776,6 @@
           ctx.lineTo(-7, -46);
           ctx.stroke();
 
-          // 3. KEPALA, KUPLUK & KACAMATA HACKER
           const headX = 3;
           const headY = -49;
           ctx.beginPath();
@@ -797,7 +784,6 @@
           ctx.fill();
           ctx.stroke();
 
-          // Kupluk biru muda (#bae6fd)
           ctx.beginPath();
           ctx.arc(headX - 0.5, headY - 1.5, 7.7, Math.PI * 1.05, Math.PI * 1.98);
           ctx.closePath();
@@ -805,19 +791,16 @@
           ctx.fill();
           ctx.stroke();
 
-          // Kacamata hitam hacker
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(headX + 1, headY - 2, 6.6, 3.3);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(headX + 2.5, headY - 1.3, 1.8, 1);
 
-          // Senyum miring
           ctx.beginPath();
           ctx.moveTo(headX + 2, headY + 3.5);
           ctx.quadraticCurveTo(headX + 4.5, headY + 4.4, headX + 6.2, headY + 2.5);
           ctx.stroke();
 
-          // 4. MODUL ESP32-S3 DI TANGAN HACKER
           const boardX = 16;
           const boardY = -34;
 
@@ -835,30 +818,25 @@
           ctx.translate(boardX, boardY);
           ctx.rotate(-0.2);
 
-          // Board PCB ESP32-S3
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(0, -5, 16, 10);
           ctx.strokeRect(0, -5, 16, 10);
 
-          // Kaleng Shield Chip ESP32-S3 (Silver)
           ctx.fillStyle = '#e2e8f0';
           ctx.fillRect(5, -3.5, 8, 7);
           ctx.strokeRect(5, -3.5, 8, 7);
 
-          // Pin header kuning
           ctx.fillStyle = '#fbbf24';
           for (let p = 1; p < 15; p += 3) {
             ctx.fillRect(p, -6.5, 1.5, 1.5);
             ctx.fillRect(p, 5, 1.5, 1.5);
           }
 
-          // LED RGB TX/RX berkedip
           ctx.fillStyle = Math.sin(this.tick * 0.4) > 0 ? '#4ade80' : '#f43f5e';
           ctx.beginPath();
           ctx.arc(2.5, 0, 1.5, 0, Math.PI * 2);
           ctx.fill();
 
-          // Gelombang Wi-Fi memancar ke arah gedung kiri
           const waveR = (this.tick % 30) * 0.6 + 4;
           ctx.globalAlpha = Math.max(0, 1 - (this.tick % 30) / 30);
           ctx.strokeStyle = '#0284c7';
@@ -884,8 +862,7 @@
           ctx.strokeStyle = '#1e293b';
           ctx.lineWidth = 2;
 
-          ctx.beginPath();
-          ctx.roundRect(-boxW / 2 - 14, bubbleY - boxH / 2, boxW, boxH, 7);
+          drawRoundedBox(-boxW / 2 - 14, bubbleY - boxH / 2, boxW, boxH, 7);
           ctx.fill();
           ctx.stroke();
 
@@ -920,4 +897,3 @@
 
 </body>
 </html>
-
