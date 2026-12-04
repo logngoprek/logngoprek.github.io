@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firmware Repository</title>
+
+  <!-- Google Fonts: Patrick Hand (Sketsa), Plus Jakarta Sans (Teks), JetBrains Mono (Kode/Hex) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&amp;family=Patrick+Hand&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper-bg: #fdfbf7;
+      --paper-card: #ffffff;
+      --paper-line: rgba(59, 130, 246, 0.14);
+      --paper-margin: rgba(239, 68, 68, 0.22);
+      --ink: #1e293b;
+      --ink-muted: #475569;
+      --green-bg: #dcfce7;
+      --green-btn: #86efac;
+      --green-hover: #4ade80;
+      --blue-bg: #e0f2fe;
+      --blue-btn: #7dd3fc;
+      --amber-bg: #fef3c7;
+      --amber-btn: #fde047;
+      --red-bg: #ffe4e6;
+      --red-btn: #fda4af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--paper-bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      /* Tekstur Kertas Buku Tulis Bergaris */
+      background-image:
+        linear-gradient(90deg, transparent 44px, var(--paper-margin) 44px, var(--paper-margin) 46px, transparent 46px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px);
+      background-attachment: local;
+      overflow-x: hidden;
+    }
+
+    .sketch-font {
+      font-family: 'Patrick Hand', cursive, sans-serif;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* CANVAS ANIMASI STICKMAN MENCARI BUKU DI RUANGAN */
+    #book-search-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* RUNNING TEXT PITA ATAS */
+    .runtext-bar {
+      background: var(--ink);
+      color: #ffffff;
+      border-bottom: 2.5px solid var(--ink);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 7px 0;
+      font-size: 12.5px;
+      position: relative;
+      z-index: 30;
+    }
+    .runtext-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee-scroll 25s linear infinite;
+    }
+    .runtext-bar:hover .runtext-track {
+      animation-play-state: paused;
+    }
+    .runtext-sticker {
+      display: inline-block;
+      background: #fbbf24;
+      color: var(--ink);
+      padding: 1px 8px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 11px;
+      margin-right: 8px;
+      transform: rotate(-2deg);
+    }
+    .runtext-track a {
+      color: #fde047;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .runtext-track a:hover {
+      color: #ffffff;
+    }
+    @keyframes marquee-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* HEADER */
+    header {
+      background: rgba(253, 251, 247, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px dashed #cbd5e1;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .nav-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-box {
+      width: 42px;
+      height: 42px;
+      border: 2.5px solid var(--ink);
+      background: var(--blue-bg);
+      color: var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      border-radius: 11px 14px 10px 13px;
+      transform: rotate(-2deg);
+      text-decoration: none;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      color: var(--ink);
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+    h1 span {
+      background: var(--amber-btn);
+      padding: 0 6px;
+      border-radius: 5px;
+      font-size: 18px;
+    }
+    .sub {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* BUTTONS ALA STIKER KERTAS */
+    button, .paper-btn {
+      cursor: pointer;
+      border-radius: 10px 13px 11px 12px;
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      font-family: inherit;
+      font-weight: 800;
+      color: var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:hover, .paper-btn:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 4.5px 4.5px 0px var(--ink);
+    }
+    button:active, .paper-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-home {
+      background: #ffffff;
+      padding: 8px 13px;
+      font-size: 12.5px;
+    }
+    .btn-lang {
+      background: var(--blue-bg);
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .btn-lang:hover {
+      background: var(--blue-btn);
+    }
+    .btn-admin {
+      background: var(--amber-btn);
+      padding: 8px 14px;
+      font-size: 12.5px;
+    }
+    .btn-admin:hover {
+      background: #facc15;
+    }
+
+    /* MAIN WORKSPACE */
+    main {
+      flex: 1;
+      padding: 28px 20px 44px;
+      position: relative;
+      z-index: 5;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 720px) {
+      .toolbar { grid-template-columns: 1fr; }
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      padding: 10px 13px;
+      border-radius: 10px 13px 11px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+    .stat-box {
+      background: var(--amber-bg);
+      border: 2px solid var(--ink);
+      border-radius: 10px 13px 11px 12px;
+      box-shadow: 3px 3px 0px var(--ink);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* SECTION PEMISAH KATEGORI */
+    .vault-section {
+      margin-bottom: 36px;
+    }
+    .vault-section:last-of-type {
+      margin-bottom: 10px;
+    }
+    .section-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px 18px 13px 17px;
+      box-shadow: 4px 4px 0px var(--ink);
+      padding: 12px 18px;
+      margin-bottom: 20px;
+    }
+    .section-banner.screen-banner {
+      background: #eff6ff;
+    }
+    .section-banner.board-banner {
+      background: #f0fdf4;
+    }
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-icon {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: #ffffff;
+      box-shadow: 2px 2px 0px var(--ink);
+      flex-shrink: 0;
+    }
+    .section-banner h2 {
+      font-size: 24px;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+    .section-banner p {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .section-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: var(--amber-btn);
+    }
+
+    /* FIRMWARE CARDS */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px 22px 15px 20px;
+      box-shadow: 6px 6px 0px var(--ink);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    /* Efek Selotip di atas kartu */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 76px;
+      height: 18px;
+      background: rgba(253, 224, 71, 0.78);
+      border: 1.5px solid rgba(30, 41, 59, 0.35);
+    }
+    .card.card-screen::before {
+      background: rgba(147, 197, 253, 0.85);
+      transform: translateX(-50%) rotate(1.5deg);
+    }
+    .card:hover {
+      transform: translate(-2px, -3px);
+      box-shadow: 8px 9px 0px var(--ink);
+    }
+    .badges {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .b-chip { background: var(--green-bg); }
+    .b-ver { background: var(--blue-bg); }
+    .b-type-screen { background: #dbeafe; }
+    .b-type-board { background: #fef3c7; }
+    .b-size { background: var(--amber-bg); margin-left: auto; }
+
+    .card h3 {
+      margin: 4px 0 8px;
+      font-size: 23px;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .notes {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 0 14px;
+      line-height: 1.55;
+      font-weight: 500;
+      white-space: pre-line;
+    }
+    .meta-box {
+      background: var(--paper-bg);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      margin-bottom: 16px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .meta-row:last-child {
+      margin-bottom: 0;
+    }
+    .meta-label {
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+    .sha-copy {
+      color: #0284c7;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .sha-copy:hover {
+      color: var(--ink);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-dl {
+      flex: 1;
+      background: var(--green-btn);
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .btn-dl:hover {
+      background: var(--green-hover);
+    }
+    .btn-copy {
+      background: var(--blue-bg);
+      padding: 10px 13px;
+      font-size: 12px;
+    }
+    .btn-copy:hover {
+      background: var(--blue-btn);
+    }
+
+    /* EMPTY STATE */
+    .empty-box {
+      text-align: center;
+      padding: 28px 20px;
+      background: #ffffff;
+      border: 2px dashed var(--ink);
+      border-radius: 16px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .modal-box {
+      background: var(--paper-bg);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px 22px 16px 20px;
+      box-shadow: 8px 8px 0px var(--ink);
+      width: 100%;
+      max-width: 680px;
+      padding: 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #cbd5e1;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+    .form-panel {
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 640px) {
+      .form-grid, .form-grid-2 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .btn-primary {
+      background: var(--green-btn);
+      padding: 10px 16px;
+      font-size: 12.5px;
+    }
+    .btn-primary:hover {
+      background: var(--green-hover);
+    }
+    .btn-cyan {
+      background: var(--blue-btn);
+      padding: 10px 16px;
+      font-size: 12.5px;
+    }
+    .btn-danger {
+      background: var(--red-btn);
+      padding: 6px 11px;
+      font-size: 11px;
+    }
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+    .export-bar {
+      margin-top: 16px;
+      padding: 14px;
+      background: var(--amber-bg);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    footer {
+      border-top: 2px dashed #cbd5e1;
+      padding: 16px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+      background: rgba(253, 251, 247, 0.9);
+      position: relative;
+      z-index: 10;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        background-image:
+          repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CANVAS ANIMASI STICKMAN MENCARI BUKU DI DALAM RUANGAN -->
+  <canvas id="book-search-canvas"></canvas>
+
+  <!-- RUNNING TEXT PITA ATAS -->
+  <div class="runtext-bar">
+    <div class="runtext-track">
+      <span class="runtext-sticker" id="runtext-sticker">NGOPI YUK!</span>
+      <span id="runtext-msg">Suka dengan Tool &amp; Firmware di logngoprek.github.io? Dukung ngoprek &amp; traktir ngopi via QRIS di</span> →
+      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="mono">https://sociabuzz.com/logngoprek</a>
+      &nbsp;•&nbsp; <span id="runtext-thanks">Terima kasih atas dukungannya!</span>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="container nav-flex">
+      <div class="brand">
+        <a href="https://logngoprek.github.io/" id="brand-logo-link" class="logo-box mono" title="Kembali ke Beranda">&gt;_</a>
+        <div>
+          <h1 class="sketch-font">FIRMWARE <span>.BIN</span></h1>
+          <p class="sub" id="header-sub">Gudang Firmware ESP32</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="https://logngoprek.github.io/" class="paper-btn btn-home" id="nav-home">← Beranda</a>
+        <a href="https://logngoprek.github.io/esp32-flasher/" class="paper-btn btn-home" id="nav-flasher">⚡ Web Flasher</a>
+        <button type="button" id="btn-lang-toggle" class="btn-lang mono" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language">🌐 ID | EN</button>
+        <button type="button" class="btn-admin" id="btn-admin" onclick="openLogin()">⚙ Admin Link Manager</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="main-workspace" class="container">
+    <div class="toolbar">
+      <input type="text" id="searchInput" oninput="renderCards()" placeholder="🔍 Cari nama firmware, versi, atau chip..." value="">
+      <select id="chipFilter" onchange="renderCards()">
+        <option value="ALL" id="opt-chip-all">Chip: Semua Target</option>
+        <option value="ESP32-S3">ESP32-S3</option>
+        <option value="ESP32">ESP32 (Classic)</option>
+        <option value="ESP32-C3">ESP32-C3</option>
+        <option value="ESP32-C6">ESP32-C6</option>
+        <option value="ESP32-S2">ESP32-S2</option>
+      </select>
+      <div class="stat-box">
+        <span id="lbl-total-fw">Total Firmware:</span>
+        <strong id="totalCount" class="mono" style="color:#15803d;">2 FILE</strong>
+      </div>
+    </div>
+
+    <!-- BAGIAN 1: FIRMWARE DENGAN LAYAR (TFT / OLED / LCD) -->
+    <section class="vault-section">
+      <div class="section-banner screen-banner">
+        <div class="section-title-group">
+          <div class="section-icon">🖥</div>
+          <div>
+            <h2 class="sketch-font" id="sec1-title">1. Firmware + Layar (TFT / OLED / LCD)</h2>
+            <p id="sec1-desc">Khusus perangkat ESP32 yang terpasang modul layar display eksternal</p>
+          </div>
+        </div>
+        <span id="screenCountBadge" class="section-pill">1 FILE</span>
+      </div>
+
+      <div class="grid" id="screenGrid"></div>
+      <div id="screenEmpty" class="empty-box hidden">Belum ada file firmware kategori <strong>Dengan Layar</strong> yang sesuai filter.</div>
+    </section>
+
+    <!-- BAGIAN 2: FIRMWARE ESP SAJA (TANPA LAYAR / HEADLESS) -->
+    <section class="vault-section">
+      <div class="section-banner board-banner">
+        <div class="section-title-group">
+          <div class="section-icon">🔌</div>
+          <div>
+            <h2 class="sketch-font" id="sec2-title">2. Firmware ESP Saja (Tanpa Layar)</h2>
+            <p id="sec2-desc">Khusus board ESP32 standalone / headless tanpa modul layar</p>
+          </div>
+        </div>
+        <span id="boardCountBadge" class="section-pill">1 FILE</span>
+      </div>
+
+      <div class="grid" id="boardGrid"></div>
+      <div id="boardEmpty" class="empty-box hidden">Belum ada file firmware kategori <strong>ESP Saja (Tanpa Layar)</strong>. Tambahkan melalui <strong>Admin Link Manager</strong>.</div>
+    </section>
+  </main>
+
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" class="modal-bg hidden" onclick="if(event.target===this)closeLogin()">
+    <div class="modal-box" style="max-width:410px; background:#fef9c3;">
+      <div class="modal-head" style="border-bottom-color:rgba(30,41,59,0.2);">
+        <strong class="sketch-font" style="font-size:22px; color:var(--ink);">🔑 Login Admin Vault</strong>
+        <button type="button" onclick="closeLogin()" style="padding:4px 9px; font-size:11px; background:#fff;">✕</button>
+      </div>
+      <p style="font-size:12.5px; font-weight:600; margin-bottom:10px; color:var(--ink-muted);">
+        Masukkan password admin untuk mengelola link firmware <code>.bin</code>:
+      </p>
+      <input type="password" id="passInput" onkeydown="if(event.key==='Enter') submitLogin()" placeholder="Masukkan password..." style="margin-bottom:10px;">
+      <p id="loginError" class="" style="color:#be123c; font-size:12px; font-weight:800; margin-bottom:10px;">
+        [Akses Ditolak] Password salah!
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" onclick="closeLogin()" class="btn-home">Batal</button>
+        <button type="button" onclick="submitLogin()" class="btn-primary">Masuk Studio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADMIN LINK MANAGER -->
+  <div id="studioModal" class="modal-bg hidden" onclick="if(event.target===this)closeStudio()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <strong class="sketch-font" style="font-size:24px; color:var(--ink);">Admin Studio // Tambah Link GitHub .BIN</strong>
+          <div style="font-size:11.5px; font-weight:600; color:var(--ink-muted);">
+            Tempel URL GitHub seperti <code class="mono">https://github.com/user/repo/blob/main/file.bin</code>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" onclick="logoutAdmin()" class="btn-danger">Logout</button>
+          <button type="button" onclick="closeStudio()" class="btn-home" style="padding:6px 10px; font-size:11px;">✕ Tutup</button>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <label style="color:#0369a1;">1. Tempel Link File .BIN GitHub di Sini:</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="url" id="inUrl" oninput="previewRawLink()" placeholder="https://github.com/logngoprek/firmware/blob/main/XiaoZhi%202.6.0.bin" style="flex:1; min-width:220px;">
+          <button type="button" onclick="checkRemoteFile()" class="btn-copy">🔍 Cek Ukuran &amp; SHA-256</button>
+        </div>
+        <div id="rawPreview" class="mono" style="font-size:10.5px; color:#15803d; font-weight:700; margin-top:6px; word-break:break-all;"></div>
+        <div id="statusMsg" style="font-size:11.5px; color:#b45309; font-weight:700; margin-top:4px;">[OK] Link berhasil ditambahkan! Klik DOWNLOAD INDEX.HTML BARU di bawah untuk menyimpan permanen.</div>
+
+        <div class="form-grid-2">
+          <div>
+            <label style="color:#0369a1;">2. Tempat Download / Kategori Hardware:</label>
+            <select id="inCategory">
+              <option value="screen">🖥 Dengan Layar (TFT / OLED / LCD)</option>
+              <option value="board">🔌 ESP Saja (Tanpa Layar)</option>
+            </select>
+          </div>
+          <div>
+            <label>3. Target Chip:</label>
+            <select id="inChip">
+              <option value="ESP32-S3">ESP32-S3</option>
+              <option value="ESP32">ESP32 (Classic)</option>
+              <option value="ESP32-C3">ESP32-C3</option>
+              <option value="ESP32-C6">ESP32-C6</option>
+              <option value="ESP32-S2">ESP32-S2</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>4. Nama Firmware:</label>
+            <input type="text" id="inName" placeholder="XiaoZhi 2.6.0">
+          </div>
+          <div>
+            <label>5. Versi:</label>
+            <input type="text" id="inVersion" placeholder="v2.6.0">
+          </div>
+          <div>
+            <label>6. Flash Offset:</label>
+            <input type="text" id="inOffset" value="0x0" class="mono">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label>7. Ukuran File (Otomatis/Manual):</label>
+            <input type="text" id="inSize" placeholder="Contoh: 4.20 MB">
+          </div>
+          <div>
+            <label>8. SHA-256 (Otomatis/Opsional):</label>
+            <input type="text" id="inSha" placeholder="Klik Cek atau biarkan kosong" class="mono">
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label>9. Catatan / Keterangan Firmware:</label>
+          <textarea id="inNotes" rows="2" placeholder="Keterangan singkat cara flash atau fitur firmware..."></textarea>
+        </div>
+
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" onclick="addNewLink()" class="btn-primary">+ Tambahkan Link ke Web</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <strong style="font-size:12.5px; color:var(--ink);">Daftar Link Firmware Aktif (<span id="adminCount">2</span>):</strong>
+        <div id="adminList" style="margin-top:8px; max-height:190px; overflow-y:auto; padding-right:4px;"></div>
+      </div>
+
+      <div class="export-bar">
+        <span style="font-size:11.5px; font-weight:600; flex:1; min-width:210px; line-height:1.45;">
+          Klik tombol ini untuk mengunduh <strong>index.html</strong> baru, lalu timpa isi file <code class="mono">index.html</code> di GitHub Anda agar tersimpan permanen:
+        </span>
+        <button type="button" onclick="exportHtmlFile()" class="btn-cyan">⬇ Download index.html Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="mono">
+    LOGNGOPREK.GITHUB.IO // BIN_VAULT FIRMWARE REPOSITORY
+  </footer>
+
+  <!-- DATA LINK FIRMWARE -->
+  <script id="vault-data" type="application/json">
+[
+  {
+    "id": "fw-1796413650750",
+    "category": "screen",
+    "name": "XiaoZhi_2.6.0 ORI_ESP32S3 N16R8 DEVKITC-1",
+    "version": "2.6.0",
+    "chip": "ESP32-S3",
+    "offset": "0x0",
+    "size": "16.00 MB",
+    "sha256": "6a26459d730640a47a4b5694e49d7c6a037e219c422fe72fdd101ff589fc5477",
+    "notes": "ESP32-S3 N16R8 DevkitC-1 + TFT ST7735 (1,8\") xiaozhi original",
+    "url": "https://raw.githubusercontent.com/logngoprek/logngoprek.github.io/main/Repository/XiaoZhi_2.6.0%20ORI_ESP32S3%20N16R8%20DEVKITC-1.bin",
+    "filename": "XiaoZhi_2.6.0 ORI_ESP32S3 N16R8 DEVKITC-1.bin"
+  },
+  {
+    "id": "fw-1796413053678",
+    "category": "board",
+    "name": "Bruce ESP32S3 N16R8 DEVKITC-1(HEADLESS)",
+    "version": "1.1",
+    "chip": "ESP32-S3",
+    "offset": "0x0",
+    "size": "3.95 MB",
+    "sha256": "ec7222885c7061e43cd3f0d64dc38e04ba74132ff00a505d6ea0ca2b8112daae",
+    "notes": "NOTE:\n-Headless = tidak perlu Lcd (hanya esp saja)\n-WebUI lagi perbaikan (tombol kurang singkron)\n-Jika ingin menjalankan comand bisa via OTG melalui APK Serial Usb Terminal di playstore",
+    "url": "https://raw.githubusercontent.com/logngoprek/logngoprek.github.io/main/Repository/Bruce%20ESP32S3%20N16R8%20DEVKITC-1(HEADLESS).bin",
+    "filename": "Bruce ESP32S3 N16R8 DEVKITC-1(HEADLESS).bin"
+  }
+]
+  </script>
+
+  <script>
+    var LANG_STORAGE_KEY = "logngoprek_lang";
+    var ADMIN_PASS = "cyberzic";
+    var currentLang = "id";
+    var firmwareList = [];
+
+    var REPO_I18N = {
+      id: {
+        htmlLang: "id",
+        langBtn: "🌐 ID | EN",
+        logoTitle: "Kembali ke Beranda",
+        runtextSticker: "NGOPI YUK!",
+        runtextMsg: "Suka dengan Tool & Firmware di logngoprek.github.io? Dukung ngoprek & traktir ngopi via QRIS di",
+        runtextThanks: "Terima kasih atas dukungannya!",
+        headerSub: "Gudang Firmware ESP32",
+        navHome: "← Beranda",
+        navFlasher: "⚡ Web Flasher",
+        btnAdmin: "⚙ Admin Link Manager",
+        searchPlaceholder: "🔍 Cari nama firmware, versi, atau chip...",
+        chipAll: "Chip: Semua Target",
+        lblTotalFw: "Total Firmware:",
+        sec1Title: "1. Firmware + Layar (TFT / OLED / LCD)",
+        sec1Desc: "Khusus perangkat ESP32 yang terpasang modul layar display eksternal",
+        sec2Title: "2. Firmware ESP Saja (Tanpa Layar)",
+        sec2Desc: "Khusus board ESP32 standalone / headless tanpa modul layar",
+        fileSuffix: " FILE",
+        screenBadge: "🖥️ + LAYAR",
+        boardBadge: "🔌 ESP SAJA",
+        dlBtn: "⬇ Download .BIN",
+        copyBtn: "Copy Link",
+        screenEmpty: "Belum ada file firmware kategori <strong>Dengan Layar</strong> yang sesuai filter.",
+        boardEmpty: "Belum ada file firmware kategori <strong>ESP Saja (Tanpa Layar)</strong>. Tambahkan melalui <strong>Admin Link Manager</strong>."
+      },
+      en: {
+        htmlLang: "en",
+        langBtn: "🌐 EN | ID",
+        logoTitle: "Back to Home",
+        runtextSticker: "BUY ME COFFEE!",
+        runtextMsg: "Enjoying the tools & firmware on logngoprek.github.io? Support tinkering & buy a coffee via QRIS at",
+        runtextThanks: "Thanks for your support!",
+        headerSub: "ESP32 Firmware Repository",
+        navHome: "← Home",
+        navFlasher: "⚡ Web Flasher",
+        btnAdmin: "⚙ Admin Link Manager",
+        searchPlaceholder: "🔍 Search firmware name, version, or chip...",
+        chipAll: "Chip: All Targets",
+        lblTotalFw: "Total Firmware:",
+        sec1Title: "1. Firmware + Display (TFT / OLED / LCD)",
+        sec1Desc: "For ESP32 devices paired with an external display module",
+        sec2Title: "2. Standalone ESP Firmware (No Display)",
+        sec2Desc: "For headless ESP32 boards without an external display module",
+        fileSuffix: " FILES",
+        screenBadge: "🖥️ + DISPLAY",
+        boardBadge: "🔌 ESP ONLY",
+        dlBtn: "⬇ Download .BIN",
+        copyBtn: "Copy Link",
+        screenEmpty: "No <strong>With Display</strong> firmware matches the current filter.",
+        boardEmpty: "No <strong>Standalone ESP (No Display)</strong> firmware yet. Add via <strong>Admin Link Manager</strong>."
+      }
+    };
+
+    function applyLanguage(lang) {
+      currentLang = (lang === "en" || lang === "id") ? lang : "id";
+      var t = REPO_I18N[currentLang];
+      document.documentElement.lang = t.htmlLang;
+
+      var setText = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      var setHtml = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = val;
+      };
+      var setTitle = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.setAttribute("title", val);
+      };
+
+      setText("btn-lang-toggle", t.langBtn);
+      setTitle("brand-logo-link", t.logoTitle);
+      setText("runtext-sticker", t.runtextSticker);
+      setText("runtext-msg", t.runtextMsg);
+      setText("runtext-thanks", t.runtextThanks);
+      setText("header-sub", t.headerSub);
+      setText("nav-home", t.navHome);
+      setText("nav-flasher", t.navFlasher);
+      setText("btn-admin", t.btnAdmin);
+      setText("opt-chip-all", t.chipAll);
+      setText("lbl-total-fw", t.lblTotalFw);
+      setText("sec1-title", t.sec1Title);
+      setText("sec1-desc", t.sec1Desc);
+      setText("sec2-title", t.sec2Title);
+      setText("sec2-desc", t.sec2Desc);
+      setHtml("screenEmpty", t.screenEmpty);
+      setHtml("boardEmpty", t.boardEmpty);
+
+      var searchEl = document.getElementById("searchInput");
+      if (searchEl) searchEl.placeholder = t.searchPlaceholder;
+
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      } catch (_) {}
+
+      renderCards();
+    }
+
+    function toggleLanguage() {
+      applyLanguage(currentLang === "id" ? "en" : "id");
+    }
+
+    function inferCategory(item) {
+      if (item.category === "screen" || item.category === "board") {
+        return item.category;
+      }
+      var text = ((item.name || "") + " " + (item.notes || "")).toLowerCase();
+      if (text.indexOf("tft") !== -1 || text.indexOf("lcd") !== -1 || text.indexOf("oled") !== -1 || text.indexOf("st7735") !== -1 || text.indexOf("st7789") !== -1 || text.indexOf("ili9341") !== -1 || text.indexOf("layar") !== -1 || text.indexOf("screen") !== -1) {
+        return "screen";
+      }
+      return "board";
+    }
+
+    function loadData() {
+      var raw = document.getElementById("vault-data").textContent.trim();
+      try {
+        firmwareList = JSON.parse(raw).map(function(it) {
+          it.category = inferCategory(it);
+          return it;
+        });
+      } catch (e) {
+        try {
+          var sanitized = raw.replace(/[\r\n]+/g, "\\n");
+          firmwareList = JSON.parse(sanitized).map(function(it) {
+            it.category = inferCategory(it);
+            return it;
+          });
+        } catch (e2) {
+          firmwareList = [];
+        }
+      }
+      renderCards();
+    }
+
+    function convertGithubToRaw(url) {
+      var u = (url || "").trim();
+      if (u.indexOf("github.com/") !== -1 && u.indexOf("/blob/") !== -1) {
+        u = u.replace("https://github.com/", "https://raw.githubusercontent.com/").replace("/blob/", "/");
+      }
+      return u;
+    }
+
+    function getFileName(url) {
+      try {
+        var clean = url.split("?")[0].split("#")[0];
+        return decodeURIComponent(clean.substring(clean.lastIndexOf("/") + 1)) || "firmware.bin";
+      } catch (e) {
+        return "firmware.bin";
+      }
+    }
+
+    function esc(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function buildCardHtml(it) {
+      var t = REPO_I18N[currentLang] || REPO_I18N.id;
+      var fname = it.filename || getFileName(it.url);
+      var fullSha = it.sha256 || "N/A";
+      var shortSha = fullSha.length > 16 ? fullSha.substring(0, 16) + "..." : fullSha;
+      var isScreen = it.category === "screen";
+      var cardClass = isScreen ? "card card-screen" : "card";
+      var typeBadge = isScreen
+        ? '<span class="badge b-type-screen">' + t.screenBadge + '</span>'
+        : '<span class="badge b-type-board">' + t.boardBadge + '</span>';
+
+      return '<div class="' + cardClass + '">' +
+        '<div>' +
+          '<div class="badges">' +
+            '<span class="badge b-chip">' + esc(it.chip) + '</span>' +
+            '<span class="badge b-ver">' + esc(it.version) + '</span>' +
+            typeBadge +
+            '<span class="badge b-size">' + esc(it.size) + '</span>' +
+          '</div>' +
+          '<h3 class="sketch-font">' + esc(it.name) + '</h3>' +
+          '<p class="notes">' + esc(it.notes) + '</p>' +
+          '<div class="meta-box">' +
+            '<div class="meta-row"><span class="meta-label">OFFSET:</span><strong style="color:#b45309;">' + esc(it.offset || "0x0") + '</strong></div>' +
+            '<div class="meta-row"><span class="meta-label">FILE:</span><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:190px;">' + esc(fname) + '</span></div>' +
+            '<div class="meta-row"><span class="meta-label">SHA-256:</span><span class="sha-copy" data-copy="' + esc(fullSha) + '" onclick="copyFromAttr(this)">' + esc(shortSha) + ' [COPY]</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card-actions">' +
+          '<a class="paper-btn btn-dl" href="' + esc(it.url) + '" download="' + esc(fname) + '" target="_blank" rel="noopener noreferrer">' + t.dlBtn + '</a>' +
+          '<button type="button" class="btn-copy" data-copy="' + esc(it.url) + '" onclick="copyFromAttr(this)">' + t.copyBtn + '</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderCards() {
+      var t = REPO_I18N[currentLang] || REPO_I18N.id;
+      var screenGrid = document.getElementById("screenGrid");
+      var screenEmpty = document.getElementById("screenEmpty");
+      var boardGrid = document.getElementById("boardGrid");
+      var boardEmpty = document.getElementById("boardEmpty");
+
+      var q = document.getElementById("searchInput").value.toLowerCase().trim();
+      var chip = document.getElementById("chipFilter").value;
+
+      var filtered = firmwareList.filter(function(it) {
+        var matchChip = (chip === "ALL" || it.chip === chip);
+        var matchQ = !q ||
+          (it.name && it.name.toLowerCase().indexOf(q) !== -1) ||
+          (it.version && it.version.toLowerCase().indexOf(q) !== -1) ||
+          (it.chip && it.chip.toLowerCase().indexOf(q) !== -1) ||
+          (it.notes && it.notes.toLowerCase().indexOf(q) !== -1);
+        return matchChip && matchQ;
+      });
+
+      var screenItems = filtered.filter(function(it) { return it.category === "screen"; });
+      var boardItems = filtered.filter(function(it) { return it.category === "board"; });
+
+      document.getElementById("totalCount").textContent = filtered.length + t.fileSuffix;
+      document.getElementById("screenCountBadge").textContent = screenItems.length + t.fileSuffix;
+      document.getElementById("boardCountBadge").textContent = boardItems.length + t.fileSuffix;
+
+      if (screenItems.length === 0) {
+        screenGrid.innerHTML = "";
+        screenEmpty.classList.remove("hidden");
+      } else {
+        screenEmpty.classList.add("hidden");
+        screenGrid.innerHTML = screenItems.map(buildCardHtml).join("");
+      }
+
+      if (boardItems.length === 0) {
+        boardGrid.innerHTML = "";
+        boardEmpty.classList.remove("hidden");
+      } else {
+        boardEmpty.classList.add("hidden");
+        boardGrid.innerHTML = boardItems.map(buildCardHtml).join("");
+      }
+    }
+
+    function copyFromAttr(el) {
+      var txt = el.getAttribute("data-copy") || "";
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).then(function() {
+        var old = el.textContent;
+        el.textContent = "✓ Copied!";
+        setTimeout(function() { el.textContent = old; }, 1200);
+      });
+    }
+
+    function openLogin() {
+      if (sessionStorage.getItem("bv_auth_ok") === "1") {
+        renderAdminList();
+        document.getElementById("studioModal").classList.remove("hidden");
+      } else {
+        document.getElementById("passInput").value = "";
+        document.getElementById("loginError").classList.add("hidden");
+        document.getElementById("loginModal").classList.remove("hidden");
+        document.getElementById("passInput").focus();
+      }
+    }
+
+    function closeLogin() {
+      document.getElementById("loginModal").classList.add("hidden");
+    }
+
+    function submitLogin() {
+      var val = document.getElementById("passInput").value;
+      if (val === ADMIN_PASS) {
+        sessionStorage.setItem("bv_auth_ok", "1");
+        closeLogin();
+        renderAdminList();
+        document.getElementById("studioModal").classList.remove("hidden");
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("bv_auth_ok");
+      closeStudio();
+    }
+
+    function closeStudio() {
+      document.getElementById("studioModal").classList.add("hidden");
+    }
+
+    function previewRawLink() {
+      var raw = document.getElementById("inUrl").value.trim();
+      var prev = document.getElementById("rawPreview");
+      if (!raw) {
+        prev.textContent = "";
+        return;
+      }
+      var converted = convertGithubToRaw(raw);
+      prev.textContent = "DIRECT DOWNLOAD URL: " + converted;
+      if (!document.getElementById("inName").value.trim()) {
+        document.getElementById("inName").value = getFileName(converted).replace(/\.bin$/i, "");
+      }
+    }
+
+    async function checkRemoteFile() {
+      var raw = document.getElementById("inUrl").value.trim();
+      var st = document.getElementById("statusMsg");
+      if (!raw) {
+        alert("Tempel URL GitHub .bin terlebih dahulu!");
+        return;
+      }
+      var url = convertGithubToRaw(raw);
+      st.textContent = "[Scanning] Mengecek ukuran file & SHA-256 dari GitHub...";
+      try {
+        var res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var buf = await res.arrayBuffer();
+        var bytes = buf.byteLength;
+        document.getElementById("inSize").value = bytes >= 1048576
+          ? (bytes / 1048576).toFixed(2) + " MB"
+          : (bytes / 1024).toFixed(2) + " KB";
+
+        var hashBuf = await crypto.subtle.digest("SHA-256", buf);
+        var arr = Array.from(new Uint8Array(hashBuf));
+        var hex = arr.map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+        document.getElementById("inSha").value = hex;
+
+        st.textContent = bytes <= 10
+          ? "[Peringatan] File di GitHub masih kosong (" + bytes + " Bytes)!"
+          : "[OK] File terverifikasi (" + document.getElementById("inSize").value + ") & SHA-256 terisi.";
+      } catch (err) {
+        st.textContent = "[Info] Tidak bisa auto-cek (" + err.message + "). Isi ukuran secara manual.";
+      }
+    }
+
+    function addNewLink() {
+      var raw = document.getElementById("inUrl").value.trim();
+      var category = document.getElementById("inCategory").value;
+      var name = document.getElementById("inName").value.trim();
+      var version = document.getElementById("inVersion").value.trim() || "v1.0.0";
+      var chip = document.getElementById("inChip").value;
+      var offset = document.getElementById("inOffset").value.trim() || "0x0";
+      var size = document.getElementById("inSize").value.trim() || "GitHub .bin";
+      var sha256 = document.getElementById("inSha").value.trim() || "VERIFIED-RAW-LINK";
+      var notes = document.getElementById("inNotes").value.trim();
+
+      if (!raw || !name) {
+        alert("Link GitHub .bin dan Nama Firmware wajib diisi!");
+        return;
+      }
+
+      var finalUrl = convertGithubToRaw(raw);
+      var fname = getFileName(finalUrl);
+
+      firmwareList.unshift({
+        id: "fw-" + Date.now(),
+        category: category,
+        name: name,
+        version: version,
+        chip: chip,
+        offset: offset,
+        size: size,
+        sha256: sha256,
+        notes: notes,
+        url: finalUrl,
+        filename: fname
+      });
+
+      document.getElementById("inUrl").value = "";
+      document.getElementById("inName").value = "";
+      document.getElementById("inVersion").value = "";
+      document.getElementById("inSize").value = "";
+      document.getElementById("inSha").value = "";
+      document.getElementById("inNotes").value = "";
+      document.getElementById("rawPreview").textContent = "";
+      document.getElementById("statusMsg").textContent = "[OK] Link berhasil ditambahkan! Klik DOWNLOAD INDEX.HTML BARU di bawah untuk menyimpan permanen.";
+
+      renderAdminList();
+      renderCards();
+    }
+
+    function renderAdminList() {
+      var box = document.getElementById("adminList");
+      document.getElementById("adminCount").textContent = firmwareList.length;
+      if (firmwareList.length === 0) {
+        box.innerHTML = '<div style="font-size:12px; color:var(--ink-muted);">Belum ada link firmware.</div>';
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < firmwareList.length; i++) {
+        var it = firmwareList[i];
+        var catTag = it.category === "screen" ? "🖥️ + Layar" : "🔌 ESP Saja";
+        html += '<div class="admin-item">' +
+          '<div style="overflow:hidden;">' +
+            '<strong>' + esc(it.name) + '</strong> <span style="color:#0369a1; font-weight:700;">(' + esc(it.version) + ' • ' + catTag + ')</span>' +
+            '<div class="mono" style="font-size:10.5px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(it.url) + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn-danger" onclick="deleteItem(' + i + ')">Hapus</button>' +
+        '</div>';
+      }
+      box.innerHTML = html;
+    }
+
+    function deleteItem(idx) {
+      firmwareList.splice(idx, 1);
+      renderAdminList();
+      renderCards();
+    }
+
+    function exportHtmlFile() {
+      var clone = document.documentElement.cloneNode(true);
+      clone.querySelector("#loginModal").classList.add("hidden");
+      clone.querySelector("#studioModal").classList.add("hidden");
+      clone.querySelector("#screenGrid").innerHTML = "";
+      clone.querySelector("#boardGrid").innerHTML = "";
+      clone.querySelector("#adminList").innerHTML = "";
+      clone.querySelector("#searchInput").setAttribute("value", "");
+      var clonedCanvas = clone.querySelector("#book-search-canvas");
+      if (clonedCanvas) {
+        clonedCanvas.removeAttribute("width");
+        clonedCanvas.removeAttribute("height");
+      }
+      var dataNode = clone.querySelector("#vault-data");
+      dataNode.textContent = "\n" + JSON.stringify(firmwareList, null, 2) + "\n  ";
+
+      var htmlOut = "<!DOCTYPE html>\n" + clone.outerHTML;
+      var blob = new Blob([htmlOut], { type: "text/html;charset=utf-8" });
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "index.html";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    loadData();
+    try {
+      var savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+      if (savedLang === "en" || savedLang === "id") {
+        applyLanguage(savedLang);
+      }
+    } catch (_) {}
+
+    // =====================================================================
+    // ANIMASI STICKMAN BINGUNG MENCARI BUKU DI DALAM RUANGAN (SKETCHBOOK)
+    // =====================================================================
+    (function initConfusedBookSearch() {
+      var canvas = document.getElementById("book-search-canvas");
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+
+      var width = (canvas.width = window.innerWidth);
+      var height = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", function() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function setInkStyle(alpha, lineWidth) {
+        ctx.globalAlpha = alpha !== undefined ? alpha : 0.92;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = lineWidth || 2.3;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+      }
+
+      function RoomBookSearchScene() {
+        this.tick = 0;
+        this.stickX = 8;
+        this.dir = -1;
+        this.state = "scratch_head";
+        this.stateTimer = 110;
+        this.pageFlip = 0;
+      }
+
+      RoomBookSearchScene.prototype.update = function() {
+        this.tick++;
+        this.stateTimer--;
+
+        if (this.state === "scratch_head") {
+          if (this.tick % 48 === 0) {
+            this.dir *= -1;
+          }
+          if (this.stateTimer <= 0) {
+            this.state = "walk_shelf";
+            this.dir = -1;
+            this.stateTimer = 95;
+          }
+        } else if (this.state === "walk_shelf") {
+          if (this.stickX > -16) {
+            this.stickX -= 0.55;
+            this.dir = -1;
+          } else {
+            this.state = "inspect_shelf";
+            this.stateTimer = 115;
+          }
+        } else if (this.state === "inspect_shelf") {
+          if (this.stateTimer <= 0) {
+            this.state = "walk_pile";
+            this.dir = 1;
+            this.stateTimer = 110;
+          }
+        } else if (this.state === "walk_pile") {
+          if (this.stickX < 22) {
+            this.stickX += 0.6;
+            this.dir = 1;
+          } else {
+            this.state = "flip_book";
+            this.stateTimer = 135;
+          }
+        } else if (this.state === "flip_book") {
+          this.pageFlip += 0.35;
+          if (this.stateTimer <= 0) {
+            this.state = "scratch_head";
+            this.stateTimer = 110;
+          }
+        }
+      };
+
+      RoomBookSearchScene.prototype.draw = function() {
+        var redMarginRight = 52;
+        var mainEl = document.getElementById("main-workspace");
+        var contentLeftEdge = mainEl
+          ? mainEl.getBoundingClientRect().left + 20
+          : Math.max(0, (width - 980) / 2);
+        var safeRightLimit = contentLeftEdge - 8;
+
+        var corridorWidth = safeRightLimit - redMarginRight;
+        if (corridorWidth < 60) return;
+
+        var baseRoomWidth = 128;
+        var scale = Math.min(0.68, (corridorWidth - 4) / baseRoomWidth);
+
+        var sceneX = safeRightLimit - (64 * scale);
+        var groundY = height - 48;
+
+        ctx.save();
+        ctx.translate(sceneX, groundY);
+        ctx.scale(scale, scale);
+
+        setInkStyle(0.92, 2.2);
+
+        // Dinding ruangan, lampu gantung & jendela
+        ctx.beginPath();
+        ctx.moveTo(-60, -118);
+        ctx.lineTo(-60, 0);
+        ctx.lineTo(62, 0);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.moveTo(-60, -118);
+        ctx.lineTo(-42, -104);
+        ctx.lineTo(-42, -12);
+        ctx.lineTo(-60, 0);
+        ctx.moveTo(-42, -104);
+        ctx.lineTo(58, -104);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.moveTo(6, -126);
+        ctx.lineTo(6, -108);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.moveTo(-4, -100);
+        ctx.lineTo(16, -100);
+        ctx.lineTo(11, -108);
+        ctx.lineTo(1, -108);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.moveTo(-4, -100);
+        ctx.lineTo(16, -100);
+        ctx.lineTo(36, 0);
+        ctx.lineTo(-24, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.roundRect(24, -92, 24, 26, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(36, -92);
+        ctx.lineTo(36, -66);
+        ctx.moveTo(24, -79);
+        ctx.lineTo(48, -79);
+        ctx.stroke();
+
+        // Rak buku kiri
+        var shelfX = -56;
+        var shelfW = 30;
+        var shelfH = 84;
+
+        ctx.fillStyle = "#fef3c7";
+        ctx.beginPath();
+        ctx.roundRect(shelfX, -shelfH, shelfW, shelfH, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        var levels = [-62, -40, -18];
+        for (var l = 0; l < levels.length; l++) {
+          ctx.beginPath();
+          ctx.moveTo(shelfX, levels[l]);
+          ctx.lineTo(shelfX + shelfW, levels[l]);
+          ctx.stroke();
+        }
+
+        var bookColors = ["#86efac", "#7dd3fc", "#fda4af", "#fde047", "#c4b5fd"];
+        for (var b1 = 0; b1 < 5; b1++) {
+          ctx.fillStyle = bookColors[b1 % bookColors.length];
+          ctx.fillRect(shelfX + 3 + b1 * 4.8, -78, 4, 16);
+          ctx.strokeRect(shelfX + 3 + b1 * 4.8, -78, 4, 16);
+        }
+        for (var b2 = 0; b2 < 4; b2++) {
+          ctx.fillStyle = bookColors[(b2 + 2) % bookColors.length];
+          ctx.fillRect(shelfX + 3 + b2 * 5, -56, 4.2, 16);
+          ctx.strokeRect(shelfX + 3 + b2 * 5, -56, 4.2, 16);
+        }
+        ctx.save();
+        ctx.translate(shelfX + 25, -40);
+        ctx.rotate(-0.28);
+        ctx.fillStyle = "#fb923c";
+        ctx.fillRect(-2, -15, 4, 15);
+        ctx.strokeRect(-2, -15, 4, 15);
+        ctx.restore();
+
+        for (var b3 = 0; b3 < 5; b3++) {
+          ctx.fillStyle = bookColors[(b3 + 1) % bookColors.length];
+          ctx.fillRect(shelfX + 3 + b3 * 4.8, -34, 4, 16);
+          ctx.strokeRect(shelfX + 3 + b3 * 4.8, -34, 4, 16);
+        }
+
+        // Tumpukan buku di lantai kanan
+        var pileX = 36;
+        ctx.fillStyle = "#86efac";
+        ctx.fillRect(pileX, -5, 20, 5);
+        ctx.strokeRect(pileX, -5, 20, 5);
+        ctx.fillStyle = "#bae6fd";
+        ctx.fillRect(pileX + 2, -10, 18, 5);
+        ctx.strokeRect(pileX + 2, -10, 18, 5);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(pileX + 1, -15, 17, 5);
+        ctx.strokeRect(pileX + 1, -15, 17, 5);
+
+        this.drawStickman();
+
+        ctx.restore();
+      };
+
+      RoomBookSearchScene.prototype.drawStickman = function() {
+        var isWalking = this.state === "walk_shelf" || this.state === "walk_pile";
+        var walkCycle = isWalking ? Math.sin(this.tick * 0.25) : 0;
+        var bobY = isWalking ? Math.abs(Math.sin(this.tick * 0.25)) * -2 : Math.sin(this.tick * 0.08) * 0.8;
+
+        ctx.save();
+        ctx.translate(this.stickX, bobY);
+
+        var qFloat = Math.sin(this.tick * 0.12) * 2.5;
+        this.drawFloatingQuestion(0, -64 + qFloat);
+
+        ctx.scale(this.dir, 1);
+        setInkStyle(0.96, 2.4);
+
+        var hipY = -20;
+        var shoulderY = -39;
+
+        ctx.beginPath();
+        if (isWalking) {
+          ctx.moveTo(0, hipY);
+          ctx.lineTo(walkCycle * 7, -10);
+          ctx.lineTo(walkCycle * 9, 0);
+
+          ctx.moveTo(0, hipY);
+          ctx.lineTo(-walkCycle * 7, -10);
+          ctx.lineTo(-walkCycle * 9, 0);
+        } else {
+          ctx.moveTo(0, hipY);
+          ctx.lineTo(-4, -10);
+          ctx.lineTo(-5, 0);
+
+          ctx.moveTo(0, hipY);
+          ctx.lineTo(5, -10);
+          ctx.lineTo(6, 0);
+        }
+        ctx.stroke();
+
+        var leanX = (this.state === "inspect_shelf" || this.state === "flip_book") ? 3 : 0;
+        ctx.beginPath();
+        ctx.moveTo(0, hipY);
+        ctx.quadraticCurveTo(leanX * 0.5, -30, leanX, shoulderY);
+        ctx.stroke();
+
+        var headX = leanX + 1;
+        var headY = -48;
+        ctx.beginPath();
+        ctx.arc(headX, headY, 6.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(headX - 0.5, headY - 1.5, 7.1, Math.PI * 1.05, Math.PI * 1.98);
+        ctx.closePath();
+        ctx.fillStyle = "#bae6fd";
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(headX + 2.5, headY - 1.2, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(headX + 0.8, headY - 3.8);
+        ctx.lineTo(headX + 4.2, headY - 2.6);
+        ctx.stroke();
+
+        ctx.beginPath();
+        if (this.state === "scratch_head") {
+          var scratchWiggle = Math.sin(this.tick * 0.35) * 1.8;
+          ctx.moveTo(leanX, shoulderY + 2);
+          ctx.lineTo(-7, shoulderY - 4);
+          ctx.lineTo(headX - 5, headY - 4 + scratchWiggle);
+
+          ctx.moveTo(leanX, shoulderY + 2);
+          ctx.lineTo(6, -31);
+          ctx.lineTo(2, -23);
+          ctx.stroke();
+        } else if (this.state === "inspect_shelf") {
+          var reach = Math.sin(this.tick * 0.2) * 2;
+          ctx.moveTo(leanX, shoulderY + 2);
+          ctx.lineTo(9 + reach, shoulderY - 3);
+          ctx.lineTo(15 + reach, shoulderY - 5);
+
+          ctx.moveTo(leanX, shoulderY + 2);
+          ctx.lineTo(-4, -29);
+          ctx.stroke();
+        } else if (this.state === "flip_book") {
+          ctx.moveTo(leanX, shoulderY + 2);
+          ctx.lineTo(8, -32);
+          ctx.lineTo(12, -34);
+
+          ctx.moveTo(leanX, shoulderY + 2);
+          ctx.lineTo(7, -30);
+          ctx.lineTo(11, -33);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(13, -34);
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.moveTo(-4, 2);
+          ctx.lineTo(0, 4);
+          ctx.lineTo(5, 1);
+          ctx.lineTo(5, -6);
+          ctx.lineTo(0, -4);
+          ctx.lineTo(-4, -6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          var pageX = Math.cos(this.pageFlip) * 4;
+          ctx.beginPath();
+          ctx.moveTo(0, 3);
+          ctx.lineTo(pageX, -5);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.moveTo(leanX, shoulderY + 2);
+          ctx.lineTo(-walkCycle * 6, -28);
+          ctx.moveTo(leanX, shoulderY + 2);
+          ctx.lineTo(walkCycle * 6, -28);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      };
+
+      RoomBookSearchScene.prototype.drawFloatingQuestion = function(qx, qy) {
+        ctx.save();
+        ctx.fillStyle = "#fef08a";
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(qx - 9, qy - 9, 18, 16, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = 'bold 12px "Patrick Hand", cursive, sans-serif';
+        ctx.fillStyle = "#1e293b";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(this.state === "flip_book" ? "??" : "?", qx, qy - 0.5);
+        ctx.restore();
+      };
+
+      var scene = new RoomBookSearchScene();
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+        scene.update();
+        scene.draw();
+        requestAnimationFrame(loop);
+      }
+
+      loop();
+    })();
+  </script>
+
+
+
+
+</body></html>
