@@ -626,14 +626,14 @@
   <header>
     <div class="container nav-flex">
       <div class="brand">
-        <a href="https://logngoprek.github.io/" class="logo-box mono" title="Kembali ke Beranda">&gt;_</a>
+        <a href="https://logngoprek.github.io/" id="brand-logo-link" class="logo-box mono" title="Kembali ke Beranda">&gt;_</a>
         <div>
           <h1 class="sketch-font">FIRMWARE <span>.BIN</span></h1>
           <p class="sub" id="header-sub">Gudang Firmware ESP32</p>
         </div>
       </div>
       <div class="nav-actions">
-        <a href="https://logngoprek.github.io/" class="paper-btn btn-home" id="nav-home">&larr; Home</a>
+        <a href="https://logngoprek.github.io/" class="paper-btn btn-home" id="nav-home">&larr; Beranda</a>
         <a href="https://logngoprek.github.io/esp32-flasher/" class="paper-btn btn-home" id="nav-flasher">&#9889; Web Flasher</a>
         <button type="button" id="btn-lang-toggle" class="btn-lang mono" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language">🌐 ID | EN</button>
         <button type="button" class="btn-admin" id="btn-admin" onclick="openLogin()">&#9881; Admin Link Manager</button>
@@ -861,11 +861,12 @@
       id: {
         htmlLang: "id",
         langBtn: "🌐 ID | EN",
+        logoTitle: "Kembali ke Beranda",
         runtextSticker: "NGOPI YUK!",
         runtextMsg: "Suka dengan Tool & Firmware di logngoprek.github.io? Dukung ngoprek & traktir ngopi via QRIS di",
         runtextThanks: "Terima kasih atas dukungannya!",
         headerSub: "Gudang Firmware ESP32",
-        navHome: "← Home",
+        navHome: "← Beranda",
         navFlasher: "⚡ Web Flasher",
         btnAdmin: "⚙ Admin Link Manager",
         searchPlaceholder: "🔍 Cari nama firmware, versi, atau chip...",
@@ -886,6 +887,7 @@
       en: {
         htmlLang: "en",
         langBtn: "🌐 EN | ID",
+        logoTitle: "Back to Home",
         runtextSticker: "BUY ME COFFEE!",
         runtextMsg: "Enjoying the tools & firmware on logngoprek.github.io? Support tinkering & buy a coffee via QRIS at",
         runtextThanks: "Thanks for your support!",
@@ -923,8 +925,13 @@
         var el = document.getElementById(id);
         if (el) el.innerHTML = val;
       };
+      var setTitle = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.setAttribute("title", val);
+      };
 
       setText("btn-lang-toggle", t.langBtn);
+      setTitle("brand-logo-link", t.logoTitle);
       setText("runtext-sticker", t.runtextSticker);
       setText("runtext-msg", t.runtextMsg);
       setText("runtext-thanks", t.runtextThanks);
