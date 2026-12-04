@@ -206,7 +206,7 @@
       flex: 1;
       display: flex;
       align-items: center;
-      padding: 44px 24px 72px;
+      padding: 44px 24px 48px;
       position: relative;
       z-index: 5;
     }
@@ -395,6 +395,119 @@
       background: #7dd3fc;
     }
 
+    /* SEMBULAN KOLOM KOMENTAR */
+    .comment-section {
+      padding: 0 24px 44px;
+      position: relative;
+      z-index: 10;
+    }
+    .comment-trigger-wrap {
+      display: flex;
+      justify-content: center;
+    }
+    .comment-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--accent-amber-bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px 18px 14px 16px;
+      box-shadow: 4px 4px 0px var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .comment-trigger-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--ink);
+      background: #fde68a;
+    }
+    .comment-trigger-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+    .comment-badge-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      background: #86efac;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .comment-panel {
+      display: none;
+      margin-top: 18px;
+      background: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px 24px 16px 22px;
+      padding: 24px;
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+    .comment-panel.is-open {
+      display: block;
+    }
+    .comment-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 2px dashed #cbd5e1;
+    }
+    .comment-panel-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .comment-panel-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .comment-close-btn {
+      padding: 7px 12px;
+      background: #fecdd3;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 2px 2px 0px var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .comment-close-btn:hover {
+      background: #fda4af;
+    }
+    .comment-notice {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--paper-bg);
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .comment-notice code {
+      background: #f1f5f9;
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+    }
+
     /* FOOTER */
     footer {
       border-top: 2px dashed #cbd5e1;
@@ -504,10 +617,91 @@
     </div>
   </main>
 
+  <!-- SEMBULAN KOLOM KOMENTAR (LOGIN AKUN GOOGLE VIA DISQUS) -->
+  <section class="comment-section" aria-label="Kolom Komentar">
+    <div class="container">
+      <div class="comment-trigger-wrap">
+        <button
+          type="button"
+          id="btn-toggle-comment"
+          class="comment-trigger-btn"
+          aria-expanded="false"
+          aria-controls="comment-bubble-panel"
+          onclick="toggleCommentBubble()"
+        >
+          <span class="comment-badge-icon">💬</span>
+          <span>Kolom Komentar (Login Google)</span>
+          <span id="comment-arrow" class="mono">▼</span>
+        </button>
+      </div>
+
+      <div id="comment-bubble-panel" class="comment-panel">
+        <div class="comment-panel-header">
+          <div>
+            <h2 class="comment-panel-title sketch-font">Catatan &amp; Diskusi Pengunjung</h2>
+            <p class="comment-panel-sub">
+              Masuk memakai akun Google untuk bertanya, lapor bug flashing, atau berbagi masukan firmware.
+            </p>
+          </div>
+          <button type="button" class="comment-close-btn" onclick="toggleCommentBubble(false)">
+            Tutup ✕
+          </button>
+        </div>
+
+        <div id="disqus_thread"></div>
+
+        <div id="comment-config-note" class="comment-notice">
+          <strong>Konfigurasi:</strong> Ganti <code class="mono">GANTI_SHORTNAME_DISQUS</code> pada skrip di bawah dengan <em>shortname</em> situs Disqus kamu agar form komentar dengan opsi login Google tampil penuh di GitHub Pages.
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- FOOTER -->
   <footer class="mono">
     LOGNGOPREK.GITHUB.IO // SKETCHBOOK &amp; FIRMWARE LAB
   </footer>
+
+  <!-- SCRIPT SEMBULAN KOMENTAR -->
+  <script>
+    (function () {
+      const DISQUS_SHORTNAME = 'GANTI_SHORTNAME_DISQUS';
+      let isDisqusLoaded = false;
+
+      window.toggleCommentBubble = function (forceOpen) {
+        const panel = document.getElementById('comment-bubble-panel');
+        const btn = document.getElementById('btn-toggle-comment');
+        const arrow = document.getElementById('comment-arrow');
+        if (!panel || !btn) return;
+
+        const nextOpen = typeof forceOpen === 'boolean'
+          ? forceOpen
+          : !panel.classList.contains('is-open');
+
+        panel.classList.toggle('is-open', nextOpen);
+        btn.setAttribute('aria-expanded', String(nextOpen));
+        if (arrow) {
+          arrow.style.transform = nextOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        if (nextOpen && !isDisqusLoaded && DISQUS_SHORTNAME !== 'GANTI_SHORTNAME_DISQUS') {
+          isDisqusLoaded = true;
+          const note = document.getElementById('comment-config-note');
+          if (note) note.style.display = 'none';
+
+          window.disqus_config = function () {
+            this.page.url = window.location.href;
+            this.page.identifier = window.location.pathname || 'logngoprek-home';
+          };
+
+          const script = document.createElement('script');
+          script.src = 'https://' + DISQUS_SHORTNAME + '.disqus.com/embed.js';
+          script.setAttribute('data-timestamp', String(+new Date()));
+          (document.head || document.body).appendChild(script);
+        }
+      };
+    })();
+  </script>
 
   <!-- SCRIPT ANIMASI GEDUNG KIRI & STICKMAN HACKER ESP32-S3 KANAN -->
   <script>
