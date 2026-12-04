@@ -54,15 +54,15 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* CANVAS ANIMASI SKETCHBOOK (PARACHUTE PANIC + STICKMAN HACKER) */
-    #parachute-panic-canvas {
+    /* CANVAS ANIMASI SKETCHBOOK DI BELAKANG KARTU MENU */
+    #hacker-scene-canvas {
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 6; /* Tepat di atas background & kartu agar stickman hacker terlihat jelas tanpa menghalangi klik */
+      z-index: 2; /* Di belakang konten utama (z-index: 5) agar tidak menutupi menu */
     }
 
     /* RUNNING TEXT PITA KERTAS (WASHI TAPE) */
@@ -208,7 +208,7 @@
       align-items: center;
       padding: 44px 24px 72px;
       position: relative;
-      z-index: 5;
+      z-index: 5; /* Berada di atas canvas animasi */
     }
     .hero-box {
       width: 100%;
@@ -418,8 +418,8 @@
 </head>
 <body>
 
-  <!-- CANVAS ANIMASI SKETCHBOOK (PARACHUTE PANIC + STICKMAN HACKER) -->
-  <canvas id="parachute-panic-canvas"></canvas>
+  <!-- CANVAS ANIMASI STICKMAN HACKER MEGANG ESP32-S3 HACKING GEDUNG -->
+  <canvas id="hacker-scene-canvas"></canvas>
 
   <!-- RUNNING TEXT PITA ATAS -->
   <div class="runtext-bar">
@@ -509,10 +509,10 @@
     LOGNGOPREK.GITHUB.IO // SKETCHBOOK &amp; FIRMWARE LAB
   </footer>
 
-  <!-- SCRIPT ANIMASI STICKMAN PARACHUTE PANIC & STICKMAN HACKER -->
+  <!-- SCRIPT ANIMASI STICKMAN HACKER MEGANG ESP32-S3 HACKING GEDUNG -->
   <script>
     (function () {
-      const canvas = document.getElementById('parachute-panic-canvas');
+      const canvas = document.getElementById('hacker-scene-canvas');
       const ctx = canvas.getContext('2d');
 
       let width = (canvas.width = window.innerWidth);
@@ -531,562 +531,381 @@
         ctx.lineJoin = 'round';
       }
 
-      // ===================================================================
-      // 1. HELIKOPTER SKETSA YANG MELINTAS DI ATAS & MENJATUHKAN STICKMAN
-      // ===================================================================
-      class SketchHeli {
-        constructor() {
-          this.reset();
-        }
-        reset() {
-          this.dir = Math.random() > 0.5 ? 1 : -1;
-          this.x = this.dir === 1 ? -90 : width + 90;
-          this.y = 128;
-          this.speed = (1.6 + Math.random() * 0.8) * this.dir;
-          this.rotorPhase = 0;
-          this.hasDropped = false;
-          this.dropX = width * (0.15 + Math.random() * 0.7);
-        }
-        update(jumpers) {
-          this.x += this.speed;
-          this.rotorPhase += 0.45;
-
-          if (!this.hasDropped) {
-            if ((this.dir === 1 && this.x >= this.dropX) || (this.dir === -1 && this.x <= this.dropX)) {
-              this.hasDropped = true;
-              jumpers.push(new StickParatrooper(this.x, this.y + 14));
-            }
-          }
-
-          if ((this.dir === 1 && this.x > width + 120) || (this.dir === -1 && this.x < -120)) {
-            this.reset();
-          }
-        }
-        draw() {
-          ctx.save();
-          ctx.translate(this.x, this.y);
-          ctx.scale(this.dir, 1);
-          setInkStyle(0.55, 2.2);
-
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
-          ctx.fillStyle = '#fef08a';
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(10, -2, 8, -Math.PI * 0.4, Math.PI * 0.4);
-          ctx.fillStyle = '#bae6fd';
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.moveTo(-21, -2);
-          ctx.lineTo(-44, -6);
-          ctx.lineTo(-46, -13);
-          ctx.moveTo(-44, -6);
-          ctx.lineTo(-47, 1);
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.moveTo(-10, 12);
-          ctx.lineTo(-10, 17);
-          ctx.moveTo(10, 12);
-          ctx.lineTo(10, 17);
-          ctx.moveTo(-16, 17);
-          ctx.lineTo(18, 17);
-          ctx.stroke();
-
-          const bladeWidth = Math.cos(this.rotorPhase) * 34;
-          ctx.beginPath();
-          ctx.moveTo(0, -12);
-          ctx.lineTo(0, -18);
-          ctx.moveTo(-bladeWidth, -18);
-          ctx.lineTo(bladeWidth, -18);
-          ctx.stroke();
-
-          ctx.restore();
-        }
-      }
-
-      // ===================================================================
-      // 2. KARAKTER STICKMAN PARACHUTE PANIC
-      // ===================================================================
-      class StickParatrooper {
-        constructor(startX, startY) {
+      // Paket data / sinyal hack yang ditembakkan dari modul ESP32-S3 ke gedung
+      class HackPacket {
+        constructor(startX, startY, targetX, targetY) {
+          const tags = ['0x0', '101', 'TX', 'ACK', '⚡', 'BIN', 'SSID'];
+          this.label = tags[Math.floor(Math.random() * tags.length)];
           this.x = startX;
           this.y = startY;
-          this.vy = 2.6;
-          this.vx = (Math.random() - 0.5) * 0.8;
-          this.parachuteOpen = false;
-          this.deployY = startY + 95 + Math.random() * 80;
-          this.chutePop = 0;
-          this.swingPhase = Math.random() * Math.PI * 2;
-          this.swingSpeed = 0.038;
-          this.swingAngle = 0;
-          this.panicPhase = 0;
-          this.alpha = 0.72;
+          this.startX = startX;
+          this.startY = startY;
+          this.targetX = targetX;
+          this.targetY = targetY + (Math.random() - 0.5) * 60;
+          this.progress = 0;
+          this.speed = 0.018 + Math.random() * 0.01;
+          this.arcHeight = 25 + Math.random() * 35;
         }
 
         update() {
-          this.panicPhase += 0.32;
-
-          if (!this.parachuteOpen && this.y >= this.deployY) {
-            this.parachuteOpen = true;
-            this.chutePop = 0.2;
-          }
-
-          if (this.parachuteOpen) {
-            if (this.chutePop < 1) {
-              this.chutePop += (1 - this.chutePop) * 0.18;
-            }
-            this.vy += (1.15 - this.vy) * 0.09;
-            this.swingPhase += this.swingSpeed;
-            this.swingAngle = Math.sin(this.swingPhase) * 0.32;
-            this.x += Math.sin(this.swingPhase) * 0.85;
-          } else {
-            this.vy += 0.06;
-            this.x += this.vx;
-          }
-
-          this.y += this.vy;
-
-          if (this.y > height - 60) {
-            this.alpha -= 0.025;
-          }
+          this.progress += this.speed;
+          const t = this.progress;
+          this.x = this.startX + (this.targetX - this.startX) * t;
+          // Lintasan melengkung ke atas seperti gelombang sinyal
+          this.y = this.startY + (this.targetY - this.startY) * t - Math.sin(t * Math.PI) * this.arcHeight;
         }
 
         draw() {
-          if (this.alpha <= 0) return;
-
+          if (this.progress >= 1) return;
           ctx.save();
-          ctx.translate(this.x, this.y);
-          ctx.rotate(this.swingAngle);
-          setInkStyle(this.alpha, 2.3);
-
-          if (this.parachuteOpen) {
-            ctx.save();
-            ctx.scale(this.chutePop, this.chutePop);
-
-            ctx.beginPath();
-            ctx.moveTo(-26, -42);
-            ctx.lineTo(-3, -10);
-            ctx.moveTo(0, -43);
-            ctx.lineTo(0, -10);
-            ctx.moveTo(26, -42);
-            ctx.lineTo(3, -10);
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(-28, -42);
-            ctx.bezierCurveTo(-28, -72, 28, -72, 28, -42);
-            ctx.quadraticCurveTo(14, -47, 0, -42);
-            ctx.quadraticCurveTo(-14, -47, -28, -42);
-            ctx.fillStyle = '#fef08a';
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(-10, -44);
-            ctx.bezierCurveTo(-10, -68, 10, -68, 10, -44);
-            ctx.quadraticCurveTo(0, -46, -10, -44);
-            ctx.fillStyle = '#bae6fd';
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.restore();
-          }
-
-          ctx.beginPath();
-          ctx.arc(0, -18, 6.2, 0, Math.PI * 2);
-          ctx.fillStyle = '#ffffff';
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#1e293b';
-          ctx.beginPath();
-          ctx.arc(-2, -19, 1.1, 0, Math.PI * 2);
-          ctx.arc(2.2, -19, 1.1, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (!this.parachuteOpen) {
-            ctx.beginPath();
-            ctx.arc(0, -15.5, 1.6, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-
-          ctx.beginPath();
-          ctx.moveTo(0, -11.5);
-          ctx.quadraticCurveTo(this.parachuteOpen ? Math.sin(this.swingPhase) * 2 : 0, -3, 0, 5);
-          ctx.stroke();
-
-          ctx.beginPath();
-          if (!this.parachuteOpen) {
-            const wave = Math.sin(this.panicPhase) * 7;
-            ctx.moveTo(-11, -18 + wave);
-            ctx.lineTo(-5, -11);
-            ctx.lineTo(0, -8);
-            ctx.lineTo(5, -11);
-            ctx.lineTo(11, -18 - wave);
-          } else {
-            ctx.moveTo(-4, -14);
-            ctx.lineTo(-5, -9);
-            ctx.lineTo(0, -8);
-            ctx.lineTo(5, -9);
-            ctx.lineTo(4, -14);
-          }
-          ctx.stroke();
-
-          ctx.beginPath();
-          if (!this.parachuteOpen) {
-            const kick = Math.cos(this.panicPhase) * 6;
-            ctx.moveTo(-8, 16 + kick);
-            ctx.lineTo(-3, 10);
-            ctx.lineTo(0, 5);
-            ctx.lineTo(3, 10);
-            ctx.lineTo(8, 16 - kick);
-          } else {
-            const trail = -Math.sin(this.swingPhase) * 4;
-            ctx.moveTo(-4 + trail, 17);
-            ctx.lineTo(-2 + trail * 0.5, 11);
-            ctx.lineTo(0, 5);
-            ctx.lineTo(3 + trail * 0.5, 11);
-            ctx.lineTo(5 + trail, 17);
-          }
-          ctx.stroke();
-
-          ctx.restore();
-        }
-      }
-
-      // ===================================================================
-      // 3. STICKMAN HACKER BERJALAN SAMBIL MEGANG ALAT HACKER & NGETIK CEPAT
-      // ===================================================================
-      class CodeParticle {
-        constructor(x, y) {
-          const snippets = ['0', '1', '0x0', '/>', '⚡', 'BIN', '#!', '101'];
-          this.text = snippets[Math.floor(Math.random() * snippets.length)];
-          this.x = x + (Math.random() - 0.5) * 14;
-          this.y = y - 10;
-          this.vx = (Math.random() - 0.5) * 0.7;
-          this.vy = -0.8 - Math.random() * 0.7;
-          this.alpha = 0.95;
-          this.rot = (Math.random() - 0.5) * 0.35;
-        }
-        update() {
-          this.x += this.vx;
-          this.y += this.vy;
-          this.alpha -= 0.018;
-        }
-        draw() {
-          if (this.alpha <= 0) return;
-          ctx.save();
-          ctx.translate(this.x, this.y);
-          ctx.rotate(this.rot);
-          ctx.globalAlpha = this.alpha;
+          ctx.globalAlpha = Math.sin(this.progress * Math.PI) * 0.9;
           ctx.font = 'bold 11px "JetBrains Mono", monospace';
-          ctx.fillStyle = this.text === '⚡' ? '#f59e0b' : '#0284c7';
-          ctx.fillText(this.text, 0, 0);
+          ctx.fillStyle = this.label === '⚡' ? '#f59e0b' : '#0284c7';
+          ctx.fillText(this.label, this.x, this.y);
           ctx.restore();
         }
       }
 
-      class StickmanHacker {
+      class Esp32BuildingHackScene {
         constructor() {
-          this.x = 90;
-          this.dir = 1; // 1 = kanan, -1 = kiri
-          this.speed = 1.15;
-          this.walkPhase = 0;
-          this.typePhase = 0;
-          this.state = 'walk'; // 'walk' atau 'hack_burst'
-          this.stateTimer = 180;
-          this.particles = [];
+          this.tick = 0;
+          this.packets = [];
+          this.windowStates = Array.from({ length: 12 }, () => Math.random() > 0.5);
+          this.hackAlertTimer = 0;
           this.quotes = [
-            'NGOPREK...',
-            'FLASH 0x0!',
-            'BYPASS OK!',
-            '01001000...',
-            'SUDO ROOT!',
-            'ESP32 READY!'
+            'ESP32-S3 INJECT!',
+            'WIFI DEAUTH...',
+            'GEDUNG HACKED!',
+            'FLASH 0x0 OK!',
+            'BLE SPOOFING...',
+            'LAMP CONTROL!'
           ];
-          this.currentQuote = this.quotes[0];
-        }
-
-        update() {
-          this.stateTimer--;
-
-          // Ganti mode antara jalan santai sambil ngetik vs berhenti fokus "turbo hacking"
-          if (this.stateTimer <= 0) {
-            if (this.state === 'walk') {
-              this.state = 'hack_burst';
-              this.stateTimer = 110 + Math.floor(Math.random() * 60);
-              this.currentQuote = this.quotes[Math.floor(Math.random() * this.quotes.length)];
-            } else {
-              this.state = 'walk';
-              this.stateTimer = 170 + Math.floor(Math.random() * 90);
-              if (Math.random() > 0.65) this.dir *= -1;
-            }
-          }
-
-          if (this.state === 'walk') {
-            this.x += this.speed * this.dir;
-            this.walkPhase += 0.16;
-            this.typePhase += 0.45;
-
-            // Balik arah jika mendekati tepi layar
-            if (this.x > width - 70) {
-              this.x = width - 70;
-              this.dir = -1;
-            } else if (this.x < 70) {
-              this.x = 70;
-              this.dir = 1;
-            }
-
-            // Munculkan partikel kode sesekali saat berjalan
-            if (Math.random() < 0.08) {
-              this.particles.push(new CodeParticle(this.x + this.dir * 18, this.getGroundY() - 32));
-            }
-          } else {
-            // Mode berhenti sejenak: tangan mengetik super ngebut!
-            this.typePhase += 0.95;
-            if (Math.random() < 0.24) {
-              this.particles.push(new CodeParticle(this.x + this.dir * 18, this.getGroundY() - 34));
-            }
-          }
-
-          // Update partikel kode
-          for (let i = this.particles.length - 1; i >= 0; i--) {
-            this.particles[i].update();
-            if (this.particles[i].alpha <= 0) {
-              this.particles.splice(i, 1);
-            }
-          }
+          this.quoteIdx = 0;
         }
 
         getGroundY() {
-          // Posisikan kaki stickman tepat berdiri di atas garis footer
           return height - 54;
         }
 
-        draw() {
-          // Gambar partikel biner/kode melayang dulu
-          this.particles.forEach(p => p.draw());
+        // Posisi gedung di pojok kanan atas area latar (samping area judul hero, tidak tertutup kartu)
+        getBuildingPos() {
+          const bx = Math.min(width - 135, Math.max(width * 0.76, 680));
+          const by = 185;
+          return { x: bx, y: by };
+        }
 
-          const groundY = this.getGroundY();
-          const bob = this.state === 'walk'
-            ? Math.abs(Math.sin(this.walkPhase)) * -3.5
-            : Math.sin(this.typePhase * 0.5) * -1.2;
+        // Posisi stickman hacker berdiri di sisi kanan bawah latar
+        getHackerPos() {
+          const hx = Math.min(width - 55, Math.max(width * 0.88, 760));
+          const hy = this.getGroundY();
+          return { x: hx, y: hy };
+        }
+
+        update() {
+          this.tick++;
+
+          const bPos = this.getBuildingPos();
+          const hPos = this.getHackerPos();
+
+          // Tembakkan paket sinyal dari modul ESP32-S3 menuju antena gedung secara berkala
+          if (this.tick % 24 === 0) {
+            this.packets.push(
+              new HackPacket(hPos.x - 22, hPos.y - 34, bPos.x + 25, bPos.y - 25)
+            );
+          }
+
+          // Update paket sinyal & cek tumbukan dengan antena gedung
+          for (let i = this.packets.length - 1; i >= 0; i--) {
+            const p = this.packets[i];
+            p.update();
+            if (p.progress >= 1) {
+              this.packets.splice(i, 1);
+              // Acak lampu jendela gedung saat sinyal masuk!
+              const randWin = Math.floor(Math.random() * this.windowStates.length);
+              this.windowStates[randWin] = !this.windowStates[randWin];
+              if (Math.random() > 0.65) {
+                this.hackAlertTimer = 75;
+                this.quoteIdx = (this.quoteIdx + 1) % this.quotes.length;
+              }
+            }
+          }
+
+          if (this.hackAlertTimer > 0) {
+            this.hackAlertTimer--;
+          }
+        }
+
+        draw() {
+          // Sembunyikan jika layar terlalu sempit agar tetap bersih di HP
+          if (width < 760) return;
+
+          const bPos = this.getBuildingPos();
+          const hPos = this.getHackerPos();
+
+          this.drawTargetBuilding(bPos.x, bPos.y);
+          this.packets.forEach(p => p.draw());
+          this.drawStandingHackerWithEsp32(hPos.x, hPos.y);
+        }
+
+        drawTargetBuilding(x, y) {
+          ctx.save();
+          ctx.translate(x, y);
+          setInkStyle(0.78, 2.3);
+
+          const bWidth = 64;
+          const bHeight = 96;
+
+          // Bayangan tinta gedung
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(4, -bHeight + 4, bWidth, bHeight);
+
+          // Badan utama gedung sketsa
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.rect(0, -bHeight, bWidth, bHeight);
+          ctx.fill();
+          ctx.stroke();
+
+          // Atap & Antena Pemancar Gedung
+          ctx.beginPath();
+          ctx.moveTo(14, -bHeight);
+          ctx.lineTo(14, -bHeight - 10);
+          ctx.lineTo(50, -bHeight - 10);
+          ctx.lineTo(50, -bHeight);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fill();
+          ctx.stroke();
+
+          // Tiang antena di atas atap
+          ctx.beginPath();
+          ctx.moveTo(32, -bHeight - 10);
+          ctx.lineTo(32, -bHeight - 28);
+          ctx.stroke();
+
+          // Gelombang sinyal penerima di ujung antena (berkedip saat di-hack)
+          const isAlert = this.hackAlertTimer > 0;
+          ctx.beginPath();
+          ctx.arc(32, -bHeight - 30, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = isAlert ? '#ef4444' : '#38bdf8';
+          ctx.fill();
+          ctx.stroke();
+
+          if (isAlert || Math.sin(this.tick * 0.15) > 0.3) {
+            ctx.beginPath();
+            ctx.arc(32, -bHeight - 30, 9 + Math.sin(this.tick * 0.25) * 3, Math.PI * 0.8, Math.PI * 1.4);
+            ctx.strokeStyle = isAlert ? '#ef4444' : '#0284c7';
+            ctx.stroke();
+            ctx.strokeStyle = '#1e293b';
+          }
+
+          // Jendela-jendela gedung (menyala kuning stabilo #fde047 saat diretas!)
+          const cols = 3;
+          const rows = 4;
+          const padX = 10;
+          const padY = 12;
+          const winW = 11;
+          const winH = 13;
+
+          let idx = 0;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const wx = padX + c * 16;
+              const wy = -bHeight + padY + r * 19;
+              const lit = isAlert ? (idx + Math.floor(this.tick / 6)) % 2 === 0 : this.windowStates[idx];
+
+              ctx.fillStyle = lit ? '#fde047' : '#f1f5f9';
+              ctx.fillRect(wx, wy, winW, winH);
+              ctx.strokeRect(wx, wy, winW, winH);
+              idx++;
+            }
+          }
+
+          // Label kecil di atas gedung saat berhasil diretas
+          if (isAlert) {
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText('⚠ PWNED!', 6, -bHeight - 38);
+          }
+
+          ctx.restore();
+        }
+
+        drawStandingHackerWithEsp32(x, y) {
+          const breathe = Math.sin(this.tick * 0.08) * 1.3;
+          const tapFinger = Math.sin(this.tick * 0.45) * 1.8;
 
           ctx.save();
-          ctx.translate(this.x, groundY + bob);
+          ctx.translate(x, y + breathe);
 
-          // Balon komik lucu saat sedang mode hack_burst
-          if (this.state === 'hack_burst') {
-            this.drawSpeechBubble();
+          // Balon kata lucu di atas kepala hacker
+          if (this.hackAlertTimer > 0) {
+            this.drawSpeechBubble(this.quotes[this.quoteIdx]);
           }
 
-          // Flip horizontal sesuai arah jalan
-          ctx.scale(this.dir, 1);
+          // Menghadap ke kiri (ke arah gedung)
+          ctx.scale(-1, 1);
           setInkStyle(0.92, 2.5);
 
-          // 1. KAKI (berjalan melangkah atau kuda-kuda ngetik)
-          const hipY = -18;
+          // 1. KAKI BERDIRI TEGAP (KUDA-KUDA SANTAI)
+          const hipY = -20;
           ctx.beginPath();
-          if (this.state === 'walk') {
-            const swing = Math.sin(this.walkPhase) * 9;
-            const liftL = Math.max(0, -Math.cos(this.walkPhase) * 4);
-            const liftR = Math.max(0, Math.cos(this.walkPhase) * 4);
-
-            // Kaki kiri
-            ctx.moveTo(0, hipY);
-            ctx.lineTo(-swing * 0.5, -9 - liftL * 0.5);
-            ctx.lineTo(-swing, 0 - liftL);
-            // Sepatu kiri sketsa
-            ctx.lineTo(-swing + 4, 0 - liftL);
-
-            // Kaki kanan
-            ctx.moveTo(0, hipY);
-            ctx.lineTo(swing * 0.5, -9 - liftR * 0.5);
-            ctx.lineTo(swing, 0 - liftR);
-            // Sepatu kanan sketsa
-            ctx.lineTo(swing + 4, 0 - liftR);
-          } else {
-            // Kuda-kuda mantap saat nge-hack
-            ctx.moveTo(0, hipY);
-            ctx.lineTo(-6, -9);
-            ctx.lineTo(-7, 0);
-            ctx.lineTo(-3, 0);
-
-            ctx.moveTo(0, hipY);
-            ctx.lineTo(6, -9);
-            ctx.lineTo(7, 0);
-            ctx.lineTo(11, 0);
-          }
+          // Kaki kiri
+          ctx.moveTo(0, hipY);
+          ctx.lineTo(-6, -10);
+          ctx.lineTo(-7, 0);
+          ctx.lineTo(-3, 0);
+          // Kaki kanan
+          ctx.moveTo(0, hipY);
+          ctx.lineTo(6, -10);
+          ctx.lineTo(7, 0);
+          ctx.lineTo(11, 0);
           ctx.stroke();
 
-          // 2. BADAN (agak membungkuk fokus ke layar cyberdeck)
-          const shoulderX = 3;
-          const shoulderY = -36;
+          // 2. BADAN BERDIRI
+          const shoulderX = 2;
+          const shoulderY = -39;
           ctx.beginPath();
           ctx.moveTo(0, hipY);
-          ctx.quadraticCurveTo(1, -27, shoulderX, shoulderY);
+          ctx.quadraticCurveTo(1, -29, shoulderX, shoulderY);
           ctx.stroke();
 
-          // Antena kecil di punggung (tas ransel hacker)
+          // Tas ransel hacker kuning dengan antena kecil
           ctx.beginPath();
-          ctx.roundRect(-8, -34, 7, 13, 3);
+          ctx.roundRect(-8, -37, 7, 14, 3);
           ctx.fillStyle = '#fef08a';
           ctx.fill();
           ctx.stroke();
           ctx.beginPath();
-          ctx.moveTo(-5, -34);
-          ctx.lineTo(-7, -43);
+          ctx.moveTo(-5, -37);
+          ctx.lineTo(-7, -46);
           ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(-7, -44, 1.8, 0, Math.PI * 2);
-          ctx.fillStyle = '#ef4444';
-          ctx.fill();
 
-          // 3. KEPALA & KACAMATA HACKER + TOPI HOODIE SKETSA
-          const headX = 5;
-          const headY = -46;
+          // 3. KEPALA, KUPLUK & KACAMATA HACKER
+          const headX = 3;
+          const headY = -49;
           ctx.beginPath();
-          ctx.arc(headX, headY, 7.2, 0, Math.PI * 2);
+          ctx.arc(headX, headY, 7.4, 0, Math.PI * 2);
           ctx.fillStyle = '#ffffff';
           ctx.fill();
           ctx.stroke();
 
-          // Topi kupluk / beanie hacker warna biru muda (#bae6fd)
+          // Kupluk biru muda (#bae6fd)
           ctx.beginPath();
-          ctx.arc(headX - 0.5, headY - 1.5, 7.5, Math.PI * 1.05, Math.PI * 1.98);
+          ctx.arc(headX - 0.5, headY - 1.5, 7.7, Math.PI * 1.05, Math.PI * 1.98);
           ctx.closePath();
           ctx.fillStyle = '#bae6fd';
           ctx.fill();
           ctx.stroke();
 
-          // Kacamata hitam hacker (shades)
+          // Kacamata hitam hacker
           ctx.fillStyle = '#1e293b';
-          ctx.fillRect(headX + 1, headY - 2, 6.5, 3.2);
-          // Kilatan putih kecil di kacamata
+          ctx.fillRect(headX + 1, headY - 2, 6.6, 3.3);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(headX + 2.5, headY - 1.3, 1.8, 1);
 
-          // Senyum miring percaya diri (smirk)
+          // Senyum miring
           ctx.beginPath();
           ctx.moveTo(headX + 2, headY + 3.5);
-          ctx.quadraticCurveTo(headX + 4.5, headY + 4.2, headX + 6, headY + 2.5);
+          ctx.quadraticCurveTo(headX + 4.5, headY + 4.4, headX + 6.2, headY + 2.5);
           ctx.stroke();
 
-          // 4. ALAT HACKER (CYBERDECK / LAPTOP MINI DI TANGAN)
-          const deckX = 14;
-          const deckY = -27;
-          // Basis keyboard cyberdeck
+          // 4. MODUL ESP32-S3 DI TANGAN HACKER!
+          const boardX = 16;
+          const boardY = -34;
+
+          // Tangan kiri memegang board ESP32-S3
           ctx.beginPath();
-          ctx.moveTo(deckX - 2, deckY);
-          ctx.lineTo(deckX + 11, deckY);
-          ctx.lineWidth = 3;
+          ctx.moveTo(shoulderX, shoulderY + 3);
+          ctx.lineTo(boardX - 2, boardY + 3);
           ctx.stroke();
 
-          // Layar cyberdeck terbuka dengan cahaya hijau matrix (#86efac)
-          ctx.lineWidth = 2.2;
+          // Tangan kanan menekan tombol BOOT / IO0 di modul ESP32-S3
           ctx.beginPath();
-          ctx.moveTo(deckX + 10, deckY);
-          ctx.lineTo(deckX + 14, deckY - 11);
+          ctx.moveTo(shoulderX, shoulderY + 3);
+          ctx.lineTo(boardX + 3, boardY - 3 + tapFinger);
           ctx.stroke();
 
-          // Pantulan cahaya layar di wajah
+          // Gambar PCB Modul ESP32-S3 (Hitam/Abu tua dengan chip silver & pin emas)
           ctx.save();
-          ctx.globalAlpha = 0.28 + Math.sin(this.typePhase) * 0.1;
+          ctx.translate(boardX, boardY);
+          ctx.rotate(-0.2);
+
+          // Board PCB ESP32-S3
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(0, -5, 16, 10);
+          ctx.strokeRect(0, -5, 16, 10);
+
+          // Kaleng Shield Chip ESP32-S3 (Silver)
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(5, -3.5, 8, 7);
+          ctx.strokeRect(5, -3.5, 8, 7);
+
+          // Deretan pin header kuning di sisi atas & bawah PCB
+          ctx.fillStyle = '#fbbf24';
+          for (let p = 1; p < 15; p += 3) {
+            ctx.fillRect(p, -6.5, 1.5, 1.5);
+            ctx.fillRect(p, 5, 1.5, 1.5);
+          }
+
+          // LED RGB TX/RX berkedip hijau/merah di modul ESP32-S3
+          ctx.fillStyle = Math.sin(this.tick * 0.4) > 0 ? '#4ade80' : '#f43f5e';
           ctx.beginPath();
-          ctx.moveTo(deckX + 12, deckY - 6);
-          ctx.lineTo(headX + 5, headY - 5);
-          ctx.lineTo(headX + 5, headY + 5);
-          ctx.closePath();
-          ctx.fillStyle = '#4ade80';
+          ctx.arc(2.5, 0, 1.5, 0, Math.PI * 2);
           ctx.fill();
+
+          // Gelombang Wi-Fi memancar dari antena PCB ESP32-S3
+          const waveR = (this.tick % 30) * 0.6 + 4;
+          ctx.globalAlpha = Math.max(0, 1 - (this.tick % 30) / 30);
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(16, 0, waveR, -0.6, 0.6);
+          ctx.stroke();
+
           ctx.restore();
-
-          // 5. TANGAN MENGETIK CEPAT DI ATAS KEYBOARD
-          const tapL = Math.sin(this.typePhase) * 2.5;
-          const tapR = Math.cos(this.typePhase) * 2.5;
-
-          // Tangan belakang
-          ctx.beginPath();
-          ctx.moveTo(shoulderX, shoulderY + 2);
-          ctx.lineTo(deckX + 3, deckY - 4 + tapR);
-          ctx.lineTo(deckX + 7, deckY - 1 + tapR);
-          ctx.stroke();
-
-          // Tangan depan
-          ctx.beginPath();
-          ctx.moveTo(shoulderX, shoulderY + 2);
-          ctx.lineTo(deckX + 1, deckY - 3 + tapL);
-          ctx.lineTo(deckX + 5, deckY - 1 + tapL);
-          ctx.stroke();
-
           ctx.restore();
         }
 
-        drawSpeechBubble() {
+        drawSpeechBubble(text) {
           ctx.save();
           const bubbleY = -74;
           ctx.font = 'bold 11px "JetBrains Mono", monospace';
-          const textWidth = ctx.measureText(this.currentQuote).width;
+          const textWidth = ctx.measureText(text).width;
           const boxW = textWidth + 16;
           const boxH = 22;
 
-          // Kotak balon kata gaya catatan tempel kuning
           ctx.globalAlpha = 0.95;
           ctx.fillStyle = '#fef08a';
           ctx.strokeStyle = '#1e293b';
           ctx.lineWidth = 2;
 
           ctx.beginPath();
-          ctx.roundRect(-boxW / 2, bubbleY - boxH / 2, boxW, boxH, 7);
+          ctx.roundRect(-boxW / 2 - 12, bubbleY - boxH / 2, boxW, boxH, 7);
           ctx.fill();
           ctx.stroke();
 
-          // Segitiga kecil menunjuk ke kepala stickman
           ctx.beginPath();
-          ctx.moveTo(-4, bubbleY + boxH / 2);
-          ctx.lineTo(0, bubbleY + boxH / 2 + 5);
-          ctx.lineTo(4, bubbleY + boxH / 2);
+          ctx.moveTo(-14, bubbleY + boxH / 2);
+          ctx.lineTo(-10, bubbleY + boxH / 2 + 5);
+          ctx.lineTo(-6, bubbleY + boxH / 2);
           ctx.fillStyle = '#fef08a';
           ctx.fill();
           ctx.stroke();
 
-          // Teks di dalam balon
           ctx.fillStyle = '#1e293b';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(this.currentQuote, 0, bubbleY + 0.5);
+          ctx.fillText(text, -12, bubbleY + 0.5);
           ctx.restore();
         }
       }
 
-      const heli = new SketchHeli();
-      const jumpers = [new StickParatrooper(width * 0.82, 130)];
-      const hacker = new StickmanHacker();
+      const scene = new Esp32BuildingHackScene();
 
       function loop() {
         ctx.clearRect(0, 0, width, height);
-
-        // Gambar helikopter & penerjun parasut
-        heli.update(jumpers);
-        heli.draw();
-
-        for (let i = jumpers.length - 1; i >= 0; i--) {
-          jumpers[i].update();
-          jumpers[i].draw();
-          if (jumpers[i].alpha <= 0) {
-            jumpers.splice(i, 1);
-          }
-        }
-
-        // Gambar stickman hacker berjalan di bagian bawah
-        hacker.update();
-        hacker.draw();
-
+        scene.update();
+        scene.draw();
         requestAnimationFrame(loop);
       }
 
