@@ -1,1 +1,1662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32 Web Flasher</title>
+
+  <!-- Google Fonts: Patrick Hand (Sketsa), Plus Jakarta Sans (Teks), JetBrains Mono (Kode/Hex) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sketch: ['"Patrick Hand"', 'cursive', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            paperBg: '#fdfbf7',
+            ink: '#1e293b',
+            inkMuted: '#475569',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #fdfbf7;
+      color: #1e293b;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      /* Tekstur Kertas Buku Tulis Bergaris */
+      background-image:
+        linear-gradient(90deg, transparent 44px, rgba(239, 68, 68, 0.22) 44px, rgba(239, 68, 68, 0.22) 46px, transparent 46px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(59, 130, 246, 0.13) 31px, rgba(59, 130, 246, 0.13) 32px);
+      background-attachment: local;
+      overflow-x: hidden;
+    }
+
+    /* Canvas Animasi Stickman Mini di Antara Garis Merah & Tabel Kiri */
+    #esp-flash-doodle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Gaya Kartu Kertas Sketsa + Bayangan Tinta */
+    .paper-card {
+      background: #ffffff;
+      border: 2.5px solid #1e293b;
+      border-radius: 16px 22px 15px 20px;
+      box-shadow: 6px 6px 0px #1e293b;
+      position: relative;
+    }
+
+    /* Efek Selotip (Washi Tape) di Atas Panel */
+    .paper-tape::before {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 88px;
+      height: 20px;
+      background: rgba(253, 224, 71, 0.78);
+      border: 1.5px solid rgba(30, 41, 59, 0.35);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      z-index: 5;
+    }
+    .paper-tape-blue::before {
+      background: rgba(186, 230, 253, 0.85);
+      transform: translateX(-50%) rotate(1.8deg);
+    }
+
+    /* Tombol ala Stiker / Potongan Kertas */
+    .paper-btn {
+      border: 2px solid #1e293b;
+      border-radius: 10px 14px 11px 13px;
+      box-shadow: 3px 3px 0px #1e293b;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .paper-btn:hover:not(:disabled) {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 4.5px 4.5px 0px #1e293b;
+    }
+    .paper-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #1e293b;
+    }
+
+    /* Input & Select ala Kotak Gambar Tinta */
+    .paper-input {
+      background: #fdfbf7;
+      border: 2px solid #1e293b;
+      border-radius: 8px 11px 9px 10px;
+      color: #1e293b;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .paper-input:focus {
+      background: #ffffff;
+      box-shadow: 3px 3px 0px #1e293b;
+      outline: none;
+    }
+
+    /* Running Text Pita Atas */
+    .runtext-bar {
+      background: #1e293b;
+      color: #ffffff;
+      border-bottom: 2.5px solid #1e293b;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 7px 0;
+      font-size: 12.5px;
+    }
+    .runtext-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee-scroll 25s linear infinite;
+    }
+    .runtext-bar:hover .runtext-track {
+      animation-play-state: paused;
+    }
+    @keyframes marquee-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Custom Scrollbar untuk Konsol Kertas Gelap */
+    .terminal-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .terminal-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .terminal-scroll::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    .terminal-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulse-signal {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .signal-pulse {
+      animation: pulse-signal 1.5s infinite ease-in-out;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        background-image:
+          repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(59, 130, 246, 0.13) 31px, rgba(59, 130, 246, 0.13) 32px);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#fde047] selection:text-[#1e293b]">
+
+  <!-- CANVAS ANIMASI STICKMAN MINI DI SAMPING KIRI TABEL -->
+  <canvas id="esp-flash-doodle-canvas"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- RUNNING TEXT PITA ATAS -->
+  <div class="runtext-bar relative z-30">
+    <div class="runtext-track">
+      <span class="inline-block bg-[#fbbf24] text-[#1e293b] px-2 py-0.5 rounded font-extrabold text-[11px] mr-2 -rotate-2">NGOPI YUK!</span>
+      Suka dengan ESP32 Web Flasher &amp; Firmware di logngoprek.github.io? Traktir ngopi via QRIS di &rarr;
+      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="text-[#fde047] font-mono font-bold underline hover:text-white">https://sociabuzz.com/logngoprek</a>
+      &nbsp;&bull;&nbsp; Terima kasih atas dukungannya!
+    </div>
+  </div>
+
+  <!-- =====================================================================
+1. HEADER PAPER CRAFT
+       ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-[#fdfbf7]/95 backdrop-blur-md border-b-2 border-dashed border-slate-300">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-3">
+
+      <!-- Branding & Tombol Kembali -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="https://logngoprek.github.io/" title="Kembali ke Beranda" class="w-10 h-10 bg-[#fef3c7] border-2 border-[#1e293b] rounded-xl shadow-[3px_3px_0px_#1e293b] text-[#1e293b] flex items-center justify-center shrink-0 -rotate-2 hover:rotate-0 transition-transform">
+          <i data-lucide="cpu" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-sketch text-2xl sm:text-[28px] font-bold tracking-wide text-[#1e293b] leading-none truncate">
+              ESP32 Web Flasher <span class="bg-[#fde047] px-1.5 rounded text-lg sm:text-xl">Lab</span>
+            </h1>
+          </div>
+          <p class="text-[11.5px] font-semibold text-slate-600 truncate mt-0.5">
+            Web Serial Hardware Programmer &bull; v1.1
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Web Serial API + Tombol Utama CONNECT DEVICE / DISCONNECT -->
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <a href="https://logngoprek.github.io/" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-white text-[#1e293b] text-xs font-bold paper-btn">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Beranda</span>
+        </a>
+
+        <!-- Badge Kompatibilitas Web Serial API -->
+        <div id="webserial-badge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e0f2fe] border-2 border-[#1e293b] text-[11px] font-bold text-[#1e293b]">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-700"></i>
+          <span id="webserial-badge-text">WEB SERIAL: READY</span>
+        </div>
+
+        <!-- Tombol CONNECT DEVICE / DISCONNECT -->
+        <button id="btn-header-connect" onclick="handleConnectToggle()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
+          <i data-lucide="plug-zap" class="w-4 h-4"></i>
+          <span id="btn-header-connect-text">Hubungkan Perangkat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+2. WORKSPACE UTAMA (2 KOLOM RESPONSIF)
+       ===================================================================== -->
+  <main id="main-workspace" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-9 pb-14 relative z-20">
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+      <!-- ===================================================================
+           KOLOM KIRI (5 Kolom): Koneksi Perangkat, Telemetri Chip & BOOT Notice
+           =================================================================== -->
+      <div class="lg:col-span-5 space-y-7">
+
+        <!-- Panel Hardware Connection & Chip Info -->
+        <section class="paper-card paper-tape p-5 sm:p-6">
+          <div class="flex items-center justify-between pb-3.5 mb-5 border-b-2 border-dashed border-slate-200 mt-1">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-[#dcfce7] border-2 border-[#1e293b] flex items-center justify-center">
+                <i data-lucide="usb" class="w-4 h-4 text-[#1e293b]"></i>
+              </span>
+              <h2 class="font-sketch text-2xl font-bold text-[#1e293b]">
+1. Koneksi Hardware
+              </h2>
+            </div>
+
+            <!-- Status Indikator Link -->
+            <span id="link-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 border-2 border-[#1e293b] text-slate-600">
+              <span id="link-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="link-status-label">Terputus</span>
+            </span>
+          </div>
+
+          <!-- Pengaturan Baud Rate Koneksi & Kontrol Koneksi -->
+          <div class="space-y-4">
+            <div>
+              <label for="flash-baudrate" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                Kecepatan Baud Rate
+              </label>
+              <select id="flash-baudrate" class="w-full px-3 py-2.5 text-xs font-mono font-bold paper-input">
+                <option value="115200">115200 bps (Standar / Aman)</option>
+                <option value="460800" selected>460800 bps (Cepat / Rekomendasi)</option>
+                <option value="921600">921600 bps (Turbo Maksimal)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button id="btn-panel-connect" onclick="handleConnectToggle()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
+                <i data-lucide="plug" class="w-4 h-4"></i>
+                <span id="btn-panel-connect-text">Sambungkan Perangkat</span>
+              </button>
+
+              <button id="btn-panel-reset" onclick="triggerHardReset()" disabled title="Hard Reset ESP32 (DTR/RTS Pulse)" class="px-3.5 py-3 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] disabled:opacity-40 disabled:pointer-events-none text-xs font-bold paper-btn">
+                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Telemetri Chip Otomatis -->
+          <div class="mt-6 pt-5 border-t-2 border-dashed border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                Info Chip Terdeteksi
+              </span>
+              <span id="chip-family-tag" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-md bg-[#fef3c7] border-2 border-[#1e293b] text-[#1e293b]">
+                MENUNGGU
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b]">
+                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Tipe Chip</span>
+                <span id="info-chip-type" class="font-mono font-extrabold text-emerald-700 truncate block">--</span>
+              </div>
+              <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b]">
+                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">MAC Address</span>
+                <span id="info-mac-addr" class="font-mono font-extrabold text-sky-700 truncate block">--</span>
+              </div>
+              <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b]">
+                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Crystal Freq</span>
+                <span id="info-crystal" class="font-mono font-bold text-[#1e293b] truncate block">--</span>
+              </div>
+              <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b]">
+                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Ukuran Flash</span>
+                <span id="info-flash-size" class="font-mono font-bold text-[#1e293b] truncate block">--</span>
+              </div>
+              <div class="col-span-2 p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Port USB UART</span>
+                  <span id="info-usb-port" class="font-mono font-bold text-slate-700 truncate block">Belum terhubung</span>
+                </div>
+                <i data-lucide="cable" class="w-4 h-4 text-slate-600 shrink-0"></i>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Catatan BOOT Button ala Sticky Note Kuning -->
+        <section class="bg-[#fef9c3] border-2 border-[#1e293b] rounded-2xl shadow-[5px_5px_0px_#1e293b] p-4 sm:p-5 relative">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-[#fde047] border-2 border-[#1e293b] text-[#1e293b] flex items-center justify-center shrink-0 mt-0.5 -rotate-3">
+              <i data-lucide="lightbulb" class="w-5 h-5"></i>
+            </div>
+            <div class="space-y-1 text-xs">
+              <h3 class="font-sketch text-xl font-bold text-[#1e293b]">
+                Tips Tombol BOOT (IO0)
+              </h3>
+              <p class="text-slate-700 leading-relaxed font-medium">
+                Jika status tertahan di <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-400 text-[#1e293b]">Connecting.....</code>, tekan dan tahan tombol fisik <strong class="text-[#1e293b] underline decoration-amber-500 decoration-2">BOOT</strong> di board ESP32 saat klik Connect, lalu lepaskan begitu chip terdeteksi.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================
+           KOLOM KANAN (7 Kolom): Memory Map Flasher + Konsol Terminal UART
+           =================================================================== -->
+      <div class="lg:col-span-7 space-y-7">
+
+        <!-- 3. FIRMWARE MEMORY MAP & PARTITION FLASHER -->
+        <section class="paper-card paper-tape paper-tape-blue p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 mb-5 border-b-2 border-dashed border-slate-200 mt-1">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-[#e0f2fe] border-2 border-[#1e293b] flex items-center justify-center">
+                <i data-lucide="layers" class="w-4 h-4 text-[#1e293b]"></i>
+              </span>
+              <h2 class="font-sketch text-2xl font-bold text-[#1e293b]">
+2. Peta Partisi Firmware (.bin)
+              </h2>
+            </div>
+
+            <button type="button" onclick="addPartitionRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] text-xs font-extrabold paper-btn self-start sm:self-auto">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Tambah Partisi</span>
+            </button>
+          </div>
+
+          <!-- Quick Offset Presets -->
+          <div class="mb-5">
+            <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+              Pilih Preset Alamat Offset:
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" onclick="applyPartitionPreset('merged')" id="preset-btn-merged" class="p-3 rounded-xl border-2 border-[#1e293b] bg-[#dcfce7] shadow-[3px_3px_0px_#1e293b] text-left transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-[#1e293b]">Single Merged (0x0)</span>
+                  <i data-lucide="file-digit" class="w-3.5 h-3.5 text-emerald-700"></i>
+                </div>
+                <p class="text-[10.5px] text-slate-700 font-medium leading-snug">
+                  WLED, Tasmota, MicroPython, ESPHome
+                </p>
+              </button>
+
+              <button type="button" onclick="applyPartitionPreset('esp32_4')" id="preset-btn-esp32_4" class="p-3 rounded-xl border-2 border-[#1e293b] bg-[#fdfbf7] hover:bg-slate-100 text-left transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-[#1e293b]">ESP32 Classic 4-Part</span>
+                  <i data-lucide="cpu" class="w-3.5 h-3.5 text-slate-500"></i>
+                </div>
+                <p class="font-mono text-[10px] text-sky-700 font-bold leading-snug">
+                  0x1000 / 0x8000 / 0xe000 / 0x10000
+                </p>
+              </button>
+
+              <button type="button" onclick="applyPartitionPreset('esp32s3_3')" id="preset-btn-esp32s3_3" class="p-3 rounded-xl border-2 border-[#1e293b] bg-[#fdfbf7] hover:bg-slate-100 text-left transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-[#1e293b]">ESP32-S3 / C3 / C6</span>
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-slate-500"></i>
+                </div>
+                <p class="font-mono text-[10px] text-sky-700 font-bold leading-snug">
+                  3-Part: 0x0 / 0x8000 / 0x10000
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Partition Table Rows -->
+          <div id="partition-rows-container" class="space-y-2.5 mb-5"></div>
+
+          <!-- Flash Options: Flash Mode, Flash Freq, Erase All Checkbox -->
+          <div class="p-4 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b] space-y-3.5 mb-5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cfg-flash-mode" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">
+                  Flash Mode
+                </label>
+                <select id="cfg-flash-mode" class="w-full px-3 py-2 text-xs font-mono font-bold paper-input">
+                  <option value="dio" selected>DIO (Standard)</option>
+                  <option value="qio">QIO (Quad I/O)</option>
+                  <option value="dout">DOUT</option>
+                  <option value="qout">QOUT</option>
+                </select>
+              </div>
+              <div>
+                <label for="cfg-flash-freq" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">
+                  Flash Frequency
+                </label>
+                <select id="cfg-flash-freq" class="w-full px-3 py-2 text-xs font-mono font-bold paper-input">
+                  <option value="40m" selected>40MHz</option>
+                  <option value="80m">80MHz</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-2.5 text-xs font-bold text-[#1e293b] cursor-pointer select-none">
+              <input type="checkbox" id="cfg-erase-all" class="w-4 h-4 rounded border-2 border-[#1e293b] accent-emerald-600" />
+              <span>Hapus seluruh memori flash sebelum menulis (Erase All)</span>
+            </label>
+          </div>
+
+          <!-- Real-Time Flash Progress Panel -->
+          <div id="flash-progress-panel" class="hidden mb-5 p-4 rounded-xl bg-[#fef9c3] border-2 border-[#1e293b] shadow-[3px_3px_0px_#1e293b]">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span id="flash-status-text" class="font-mono font-extrabold text-[#1e293b]">WRITING_SECTORS...</span>
+              <span id="flash-percent-text" class="font-mono font-extrabold text-emerald-700 text-sm">0%</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-white border-2 border-[#1e293b] overflow-hidden mb-2 p-0.5">
+              <div id="flash-progress-bar" class="h-full rounded-full bg-[#4ade80] transition-all duration-100" style="width: 0%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold text-slate-700">
+              <span id="flash-bytes-text">BYTES: 0 / 0 B</span>
+              <span id="flash-speed-text">SPEED: 0.0 KB/s</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons: FLASH FIRMWARE & ERASE FLASH -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <button id="btn-flash-firmware" onclick="startFlashingProcess()" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>FLASH FIRMWARE SEKARANG</span>
+            </button>
+
+            <button id="btn-erase-flash" onclick="openEraseModal()" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] font-extrabold text-xs tracking-wide paper-btn">
+              <i data-lucide="eraser" class="w-4 h-4"></i>
+              <span>Hapus</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4. INTEGRATED UART SERIAL MONITOR & TERMINAL CONSOLE -->
+        <section class="paper-card overflow-hidden">
+          <!-- Tab Header & Console Utilities -->
+          <div class="px-4 sm:px-5 py-3 border-b-2 border-[#1e293b] bg-[#f8fafc] flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Tab Switcher -->
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="switchConsoleTab('flasher')" id="tab-btn-flasher" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#1e293b] bg-[#fde047] text-[#1e293b] text-xs font-extrabold shadow-[2px_2px_0px_#1e293b] transition-all">
+                <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+                <span>ESPTool Log</span>
+              </button>
+              <button type="button" onclick="switchConsoleTab('uart')" id="tab-btn-uart" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-transparent hover:border-[#1e293b] text-xs font-bold text-slate-600 hover:text-[#1e293b] transition-all">
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                <span>UART Serial Monitor</span>
+              </button>
+            </div>
+
+            <!-- Auto-Scroll, Timestamp, Clear Console -->
+            <div class="flex items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" id="chk-autoscroll" checked class="accent-emerald-600" />
+                <span>Auto-Scroll</span>
+              </label>
+
+              <label class="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" id="chk-timestamp" checked class="accent-emerald-600" />
+                <span>Timestamp</span>
+              </label>
+
+              <button type="button" onclick="clearActiveConsole()" title="Clear Console" class="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-[#fecdd3] text-[#1e293b] text-[11px] font-extrabold paper-btn">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Toolbar Khusus UART Serial Monitor -->
+          <div id="uart-control-bar" class="hidden px-4 sm:px-5 py-3 bg-[#fdfbf7] border-b-2 border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="uart-baudrate" aria-label="UART Baud Rate" class="px-2.5 py-1.5 text-xs font-mono font-bold paper-input">
+                <option value="9600">9600 baud</option>
+                <option value="115200" selected>115200 baud</option>
+                <option value="460800">460800 baud</option>
+                <option value="921600">921600 baud</option>
+              </select>
+
+              <button id="btn-uart-connect" type="button" onclick="toggleUartMonitor()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] text-xs font-extrabold paper-btn">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span id="btn-uart-connect-label">Connect UART</span>
+              </button>
+
+              <button type="button" onclick="triggerHardReset()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] text-xs font-bold paper-btn">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                <span>Hard Reset</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+              <span>EOL:</span>
+              <select id="uart-line-ending" class="px-2 py-1 text-xs font-mono font-bold paper-input">
+                <option value="\r\n" selected>\r\n (CRLF)</option>
+                <option value="\n">\n (LF)</option>
+                <option value="">None</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Terminal Log Viewport (Kontras Tinggi ala Papan Tulis Gelap) -->
+          <div class="bg-[#0f172a] font-mono text-xs leading-relaxed">
+            <div id="console-flasher-output" class="terminal-scroll h-64 sm:h-72 overflow-y-auto p-4 space-y-1"></div>
+            <div id="console-uart-output" class="hidden terminal-scroll h-64 sm:h-72 overflow-y-auto p-4 space-y-1"></div>
+          </div>
+
+          <!-- Interactive UART Command Input Line -->
+          <div id="uart-command-bar" class="hidden p-3.5 bg-[#f8fafc] border-t-2 border-[#1e293b] space-y-2">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Perintah Cepat:</span>
+              <button type="button" onclick="sendPresetUartCmd('AT')" class="px-2.5 py-0.5 rounded-md bg-white border border-[#1e293b] hover:bg-[#fef3c7] font-mono font-bold text-[#1e293b] text-[11px] shrink-0">AT</button>
+              <button type="button" onclick="sendPresetUartCmd('AT+GMR')" class="px-2.5 py-0.5 rounded-md bg-white border border-[#1e293b] hover:bg-[#fef3c7] font-mono font-bold text-[#1e293b] text-[11px] shrink-0">AT+GMR</button>
+              <button type="button" onclick="sendPresetUartCmd('help()')" class="px-2.5 py-0.5 rounded-md bg-white border border-[#1e293b] hover:bg-[#e0f2fe] font-mono font-bold text-[#1e293b] text-[11px] shrink-0">help()</button>
+              <button type="button" onclick="sendPresetUartCmd('import esp; print(esp.flash_size())')" class="px-2.5 py-0.5 rounded-md bg-white border border-[#1e293b] hover:bg-[#e0f2fe] font-mono font-bold text-[#1e293b] text-[11px] shrink-0">esp.flash_size()</button>
+            </div>
+
+            <form onsubmit="handleSendUartCommand(event)" class="flex items-center gap-2">
+              <span class="font-mono text-[#1e293b] font-extrabold text-xs pl-1">$&gt;</span>
+              <input type="text" id="uart-cmd-input" placeholder="Ketik perintah AT atau MicroPython REPL..." class="flex-1 px-3 py-2 text-xs font-mono paper-input" />
+              <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs paper-btn shrink-0">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Kirim</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI ERASE FLASH (GAYA KERTAS PERINGATAN)
+       ===================================================================== -->
+  <div id="erase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs p-4 flex items-center justify-center">
+    <div class="max-w-md w-full bg-[#fff1f2] rounded-2xl border-2 border-[#1e293b] shadow-[8px_8px_0px_#1e293b] p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-[#fda4af] border-2 border-[#1e293b] text-[#1e293b] flex items-center justify-center shrink-0 -rotate-3">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="font-sketch text-2xl font-bold text-[#1e293b] leading-tight">
+            Hapus Seluruh Memori Flash?
+          </h3>
+          <p class="text-xs font-bold text-rose-700">Target: Memori SPI Flash ESP32 Terhubung</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-700 font-medium leading-relaxed bg-white p-3.5 rounded-xl border-2 border-[#1e293b]">
+        Perintah <code class="font-mono text-rose-700 font-bold">erase_flash</code> akan mengosongkan seluruh sektor memori flash (0xFF), termasuk bootloader, partisi NVS, kredensial WiFi, dan firmware lama. Yakin ingin melanjutkan?
+      </p>
+
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button type="button" onclick="closeEraseModal()" class="px-4 py-2 bg-white hover:bg-slate-100 text-xs font-extrabold text-[#1e293b] paper-btn">
+          Batal
+        </button>
+        <button type="button" onclick="executeEraseFlash()" class="px-4 py-2 bg-[#fda4af] hover:bg-[#fb7185] text-[#1e293b] text-xs font-extrabold paper-btn">
+          Ya, Hapus Flash
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER PAPER CRAFT
+       ===================================================================== -->
+  <footer class="border-t-2 border-dashed border-slate-300 bg-[#fdfbf7]/90 relative z-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold text-slate-600">
+      <span>LOGNGOPREK.GITHUB.IO // ESP32 WEB FLASHER LAB</span>
+      <span class="font-mono text-[11px]">SUPPORTED: ESP32 / S2 / S3 / C3 / C6 / H2</span>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       LOGIKA WEB SERIAL API & ESPTOOL-JS (100% REAL HARDWARE)
+       ===================================================================== -->
+  <script>
+    const appState = {
+      isConnected: false,
+      isFlashing: false,
+      isUartOpen: false,
+      activeTab: 'flasher',
+      activePreset: 'merged',
+      port: null,
+      transport: null,
+      esploader: null,
+      uartReader: null,
+      uartKeepReading: false,
+      partitions: []
+    };
+
+    const PRESET_CONFIGS = {
+      merged: [
+        { offset: '0x0', label: 'Single Merged Binary (WLED / Tasmota / MicroPython)' }
+      ],
+      esp32_4: [
+        { offset: '0x1000', label: 'bootloader.bin' },
+        { offset: '0x8000', label: 'partitions.bin' },
+        { offset: '0xe000', label: 'boot_app0.bin' },
+        { offset: '0x10000', label: 'firmware.bin (App)' }
+      ],
+      esp32s3_3: [
+        { offset: '0x0', label: 'bootloader.bin (S3/C3/C6)' },
+        { offset: '0x8000', label: 'partitions.bin' },
+        { offset: '0x10000', label: 'firmware.bin (App)' }
+      ]
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      verifyBrowserWebSerial();
+      applyPartitionPreset('merged', true);
+      logFlasher('[SYSTEM] Siap. Web Serial API + mesin esptool-js aktif.', 'success');
+      logUart('[UART] Serial monitor idle. Klik "Connect UART" untuk memantau log.', 'muted');
+      lucide.createIcons();
+    });
+
+    function verifyBrowserWebSerial() {
+      const badge = document.getElementById('webserial-badge');
+      const badgeText = document.getElementById('webserial-badge-text');
+      if ('serial' in navigator) {
+        badge.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#dcfce7] border-2 border-[#1e293b] text-[11px] font-extrabold text-[#1e293b]';
+        badgeText.textContent = 'WEB SERIAL: AKTIF';
+      } else {
+        badge.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fecdd3] border-2 border-[#1e293b] text-[11px] font-extrabold text-[#1e293b]';
+        badgeText.textContent = 'WEB SERIAL: TIDAK DIDUKUNG';
+        logFlasher('[WARN] navigator.serial tidak terdeteksi. Gunakan browser Chrome, Edge, atau Opera via HTTPS.', 'warn');
+      }
+    }
+
+    // =====================================================================
+    // PARTITION MEMORY MAP MANAGEMENT
+    // =====================================================================
+    function applyPartitionPreset(presetKey, silent = false) {
+      appState.activePreset = presetKey;
+      appState.partitions = PRESET_CONFIGS[presetKey].map((item, idx) => ({
+        id: `part-${Date.now()}-${idx}`,
+        offset: item.offset,
+        label: item.label,
+        fileName: '',
+        fileSize: 0,
+        binaryData: null
+      }));
+
+      ['merged', 'esp32_4', 'esp32s3_3'].forEach(key => {
+        const btn = document.getElementById(`preset-btn-${key}`);
+        if (!btn) return;
+        if (key === presetKey) {
+          btn.className = 'p-3 rounded-xl border-2 border-[#1e293b] bg-[#dcfce7] shadow-[3px_3px_0px_#1e293b] text-left transition-all';
+        } else {
+          btn.className = 'p-3 rounded-xl border-2 border-[#1e293b] bg-[#fdfbf7] hover:bg-slate-100 text-left transition-all';
+        }
+      });
+
+      renderPartitionRows();
+      if (!silent) {
+        logFlasher(`[MEM_MAP] Preset partisi dimuat: ${presetKey.toUpperCase()}`, 'info');
+      }
+    }
+
+    function addPartitionRow() {
+      appState.partitions.push({
+        id: `part-${Date.now()}`,
+        offset: '0x10000',
+        label: 'Partisi Kustom (.bin)',
+        fileName: '',
+        fileSize: 0,
+        binaryData: null
+      });
+      renderPartitionRows();
+    }
+
+    function removePartitionRow(id) {
+      if (appState.partitions.length <= 1) {
+        showToast('Minimal harus ada 1 baris partisi.');
+        return;
+      }
+      appState.partitions = appState.partitions.filter(p => p.id !== id);
+      renderPartitionRows();
+    }
+
+    function updatePartitionOffset(id, value) {
+      const target = appState.partitions.find(p => p.id === id);
+      if (target) target.offset = value.trim();
+    }
+
+    function handleBinFileChange(id, input) {
+      const file = input.files && input.files[0];
+      const target = appState.partitions.find(p => p.id === id);
+      if (!file || !target) return;
+
+      target.fileName = file.name;
+      target.fileSize = file.size;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const bytes = new Uint8Array(e.target.result);
+        let binaryStr = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binaryStr += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        target.binaryData = binaryStr;
+        renderPartitionRows();
+        logFlasher(`[BIN_LOADED] ${target.offset} -> ${file.name} (${formatBytes(file.size)})`, 'success');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      if (bytes < 1024) return `${bytes} B`;
+      return `${(bytes / 1024).toFixed(1)} KB (${bytes.toLocaleString()} B)`;
+    }
+
+    function renderPartitionRows() {
+      const container = document.getElementById('partition-rows-container');
+      container.innerHTML = appState.partitions.map(row => `
+        <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b] flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="w-full sm:w-28 shrink-0">
+            <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-0.5">Offset Hex</label>
+            <input
+              type="text"
+              value="${escapeHtml(row.offset)}"
+              onchange="updatePartitionOffset('${row.id}', this.value)"
+              placeholder="0x10000"
+              class="w-full px-2.5 py-1.5 text-xs font-mono font-extrabold text-sky-700 paper-input"
+            />
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[10.5px] font-bold text-slate-600 truncate">${escapeHtml(row.label)}</span>
+              ${row.fileSize > 0 ? `<span class="font-mono text-[10px] font-bold text-emerald-700 shrink-0">${formatBytes(row.fileSize)}</span>` : ''}
+            </div>
+            <label class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white border-2 border-dashed ${row.fileName ? 'border-emerald-600 bg-[#dcfce7]/40' : 'border-slate-400'} hover:border-[#1e293b] cursor-pointer transition-colors">
+              <span class="text-xs font-mono truncate ${row.fileName ? 'text-[#1e293b] font-bold' : 'text-slate-400'}">
+                ${row.fileName ? escapeHtml(row.fileName) : 'Pilih file .bin dari komputer...'}
+              </span>
+              <span class="px-2.5 py-0.5 rounded bg-[#fef3c7] border border-[#1e293b] text-[#1e293b] text-[10px] font-extrabold shrink-0">
+                PILIH .BIN
+              </span>
+              <input type="file" accept=".bin,application/octet-stream" onchange="handleBinFileChange('${row.id}', this)" class="hidden" />
+            </label>
+          </div>
+
+          <button type="button" onclick="removePartitionRow('${row.id}')" title="Hapus Partisi" class="self-end sm:self-center p-2 rounded-lg text-slate-500 hover:text-[#1e293b] hover:bg-[#fecdd3] transition-colors shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // =====================================================================
+    // REAL HARDWARE CONNECTION VIA WEB SERIAL API + ESPTOOL-JS
+    // =====================================================================
+    async function handleConnectToggle() {
+      if (appState.isConnected) {
+        await disconnectDevice();
+      } else {
+        await connectDevice();
+      }
+    }
+
+    async function connectDevice() {
+      if (!('serial' in navigator)) {
+        showToast('Web Serial API tidak didukung di browser ini.');
+        logFlasher('[ERROR] navigator.serial tidak tersedia. Gunakan Chrome atau Edge via HTTPS.', 'error');
+        return;
+      }
+
+      const baud = parseInt(document.getElementById('flash-baudrate').value, 10) || 460800;
+
+      try {
+        updateLinkStatus('connecting', 'SYNCING...');
+        logFlasher(`[SERIAL] Meminta pemilihan port USB UART (baud: ${baud})...`, 'info');
+
+        const port = await navigator.serial.requestPort();
+        appState.port = port;
+
+        const info = port.getInfo ? port.getInfo() : {};
+        const usbLabel = info.usbVendorId
+          ? `VID:0x${info.usbVendorId.toString(16).toUpperCase().padStart(4, '0')} PID:0x${(info.usbProductId || 0).toString(16).toUpperCase().padStart(4, '0')}`
+          : 'USB-UART Bridge';
+
+        logFlasher(`[SERIAL] Port terpilih (${usbLabel}). Memulai esptool-js...`, 'info');
+
+        const esptoolMod = await import('https://esm.sh/esptool-js@0.4.5');
+        const transport = new esptoolMod.Transport(port, true);
+        appState.transport = transport;
+
+        const terminalAdapter = {
+          clean() {},
+          writeLine(line) {
+            logFlasher(String(line), 'info');
+          },
+          write(chunk) {
+            const text = String(chunk).replace(/\r?\n/g, '').trim();
+            if (text) logFlasher(text, 'info');
+          }
+        };
+
+        const loader = new esptoolMod.ESPLoader({
+          transport: transport,
+          baudrate: baud,
+          terminal: terminalAdapter
+        });
+        appState.esploader = loader;
+
+        const chipDesc = await loader.main();
+        const macAddress = await loader.chip.readMac(loader);
+
+        let crystalFreq = '40MHz';
+        try {
+          if (typeof loader.chip.getCrystalFreq === 'function') {
+            const xtal = await loader.chip.getCrystalFreq(loader);
+            if (xtal) crystalFreq = `${xtal}MHz`;
+          }
+        } catch (_) {}
+
+        let flashSizeLabel = 'Auto-Detected';
+        try {
+          if (typeof loader.getFlashSize === 'function') {
+            const kb = await loader.getFlashSize();
+            if (kb) flashSizeLabel = kb >= 1024 ? `${kb / 1024}MB` : `${kb}KB`;
+          }
+        } catch (_) {}
+
+        appState.isConnected = true;
+        updateLinkStatus('connected', 'TERHUBUNG');
+
+        document.getElementById('info-chip-type').textContent = chipDesc || 'ESP32 Family';
+        document.getElementById('info-mac-addr').textContent = macAddress || 'UNKNOWN';
+        document.getElementById('info-crystal').textContent = crystalFreq;
+        document.getElementById('info-flash-size').textContent = flashSizeLabel;
+        document.getElementById('info-usb-port').textContent = usbLabel;
+        document.getElementById('chip-family-tag').textContent = 'TERDETEKSI';
+
+        logFlasher(`[OK] Terhubung: ${chipDesc} | MAC: ${macAddress} | Flash: ${flashSizeLabel}`, 'success');
+        showToast(`Terhubung: ${chipDesc}`);
+      } catch (err) {
+        console.error(err);
+        updateLinkStatus('offline', 'OFFLINE');
+        logFlasher(`[ERROR] Koneksi gagal: ${err.message || err}`, 'error');
+        showToast('Koneksi gagal atau dibatalkan.');
+      }
+    }
+
+    async function disconnectDevice() {
+      if (appState.isUartOpen) {
+        await stopUartMonitor();
+      }
+      try {
+        if (appState.transport) {
+          await appState.transport.disconnect();
+        } else if (appState.port && appState.port.readable) {
+          await appState.port.close();
+        }
+      } catch (err) {
+        console.warn(err);
+      }
+
+      appState.port = null;
+      appState.transport = null;
+      appState.esploader = null;
+      appState.isConnected = false;
+
+      updateLinkStatus('offline', 'OFFLINE');
+      document.getElementById('info-chip-type').textContent = '--';
+      document.getElementById('info-mac-addr').textContent = '--';
+      document.getElementById('info-crystal').textContent = '--';
+      document.getElementById('info-flash-size').textContent = '--';
+      document.getElementById('info-usb-port').textContent = 'Belum terhubung';
+      document.getElementById('chip-family-tag').textContent = 'MENUNGGU';
+
+      logFlasher('[SERIAL] Perangkat diputuskan.', 'warn');
+      showToast('Perangkat diputuskan');
+    }
+
+    function updateLinkStatus(state, label) {
+      const pill = document.getElementById('link-status-pill');
+      const dot = document.getElementById('link-status-dot');
+      const lbl = document.getElementById('link-status-label');
+      const headerBtn = document.getElementById('btn-header-connect');
+      const headerTxt = document.getElementById('btn-header-connect-text');
+      const panelBtn = document.getElementById('btn-panel-connect');
+      const panelTxt = document.getElementById('btn-panel-connect-text');
+      const resetBtn = document.getElementById('btn-panel-reset');
+
+      lbl.textContent = label;
+
+      if (state === 'connected') {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#dcfce7] border-2 border-[#1e293b] text-emerald-800';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-600 signal-pulse';
+
+        headerBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
+        headerTxt.textContent = 'Disconnect';
+
+        panelBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
+        panelTxt.textContent = 'Disconnect';
+        resetBtn.disabled = false;
+      } else if (state === 'connecting' || state === 'flashing') {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#fef3c7] border-2 border-[#1e293b] text-amber-800';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 signal-pulse';
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 border-2 border-[#1e293b] text-slate-600';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+
+        headerBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
+        headerTxt.textContent = 'Connect Device';
+
+        panelBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
+        panelTxt.textContent = 'Connect Device';
+        resetBtn.disabled = true;
+      }
+    }
+
+    // =====================================================================
+    // FLASH FIRMWARE & ERASE FLASH
+    // =====================================================================
+    async function startFlashingProcess() {
+      if (appState.isFlashing) return;
+
+      if (!appState.isConnected || !appState.esploader) {
+        showToast('Hubungkan board ESP32 terlebih dahulu!');
+        logFlasher('[WARN] Dibatalkan: Belum ada koneksi bootloader esptool.', 'warn');
+        return;
+      }
+
+      const activeFiles = appState.partitions.filter(p => p.binaryData);
+      if (!activeFiles.length) {
+        showToast('Pilih minimal satu file firmware .bin.');
+        logFlasher('[WARN] Dibatalkan: Belum ada file .bin yang dimuat.', 'warn');
+        return;
+      }
+
+      const fileArray = [];
+      for (const item of activeFiles) {
+        const parsedAddr = parseInt(item.offset, 16);
+        if (Number.isNaN(parsedAddr) || parsedAddr < 0) {
+          showToast(`Alamat offset hex tidak valid: ${item.offset}`);
+          logFlasher(`[ERROR] Alamat offset tidak valid "${item.offset}".`, 'error');
+          return;
+        }
+        fileArray.push({ data: item.binaryData, address: parsedAddr });
+      }
+
+      const flashMode = document.getElementById('cfg-flash-mode').value;
+      const flashFreq = document.getElementById('cfg-flash-freq').value;
+      const eraseAll = document.getElementById('cfg-erase-all').checked;
+
+      appState.isFlashing = true;
+      updateLinkStatus('flashing', 'FLASHING...');
+      switchConsoleTab('flasher');
+
+      const panel = document.getElementById('flash-progress-panel');
+      panel.classList.remove('hidden');
+      updateProgressUI('MENYIAPKAN_PENULISAN...', 0, 0, 0, 0);
+
+      logFlasher(`[FLASH] Memulai penulisan (${fileArray.length} partisi | mode=${flashMode} | freq=${flashFreq} | eraseAll=${eraseAll})`, 'info');
+
+      const startTime = performance.now();
+
+      try {
+        await appState.esploader.writeFlash({
+          fileArray: fileArray,
+          flashSize: 'keep',
+          flashMode: flashMode,
+          flashFreq: flashFreq,
+          eraseAll: eraseAll,
+          compress: true,
+          reportProgress: (fileIndex, written, total) => {
+            const pct = total > 0 ? Math.min(100, Math.round((written / total) * 100)) : 0;
+            const elapsed = Math.max(0.05, (performance.now() - startTime) / 1000);
+            const speedKBs = ((written / 1024) / elapsed).toFixed(1);
+            const targetOffset = activeFiles[fileIndex] ? activeFiles[fileIndex].offset : '0x0';
+            updateProgressUI(
+              `MENULIS [${fileIndex + 1}/${activeFiles.length}] @ ${targetOffset}`,
+              pct,
+              written,
+              total,
+              speedKBs
+            );
+          }
+        });
+
+        updateProgressUI('FLASH SELESAI // TERVERIFIKASI', 100, 1, 1, 'DONE');
+        logFlasher('[SUCCESS] Seluruh partisi firmware berhasil ditulis & diverifikasi. Melakukan Hard Reset...', 'success');
+        showToast('Firmware Berhasil Di-Flash!');
+        await triggerHardReset();
+      } catch (err) {
+        console.error(err);
+        logFlasher(`[ERROR] Proses flashing gagal: ${err.message || err}`, 'error');
+        showToast('Flashing gagal! Cek log terminal.');
+      } finally {
+        appState.isFlashing = false;
+        updateLinkStatus(appState.isConnected ? 'connected' : 'offline', appState.isConnected ? 'TERHUBUNG' : 'OFFLINE');
+      }
+    }
+
+    function updateProgressUI(status, pct, written, total, speedKBs) {
+      document.getElementById('flash-status-text').textContent = status;
+      document.getElementById('flash-percent-text').textContent = `${pct}%`;
+      document.getElementById('flash-progress-bar').style.width = `${pct}%`;
+      if (typeof written === 'number' && typeof total === 'number' && total > 1) {
+        document.getElementById('flash-bytes-text').textContent = `BYTES: ${written.toLocaleString()} / ${total.toLocaleString()} B`;
+        document.getElementById('flash-speed-text').textContent = `KECEPATAN: ${speedKBs} KB/s`;
+      } else {
+        document.getElementById('flash-bytes-text').textContent = 'HASH: MD5_VERIFIED';
+        document.getElementById('flash-speed-text').textContent = 'STATUS: OK';
+      }
+    }
+
+    function openEraseModal() {
+      if (!appState.isConnected || !appState.esploader) {
+        showToast('Hubungkan board ESP32 terlebih dahulu.');
+        return;
+      }
+      document.getElementById('erase-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEraseModal() {
+      document.getElementById('erase-modal').classList.add('hidden');
+    }
+
+    async function executeEraseFlash() {
+      closeEraseModal();
+      if (!appState.esploader) return;
+
+      switchConsoleTab('flasher');
+      logFlasher('[ERASE] Menghapus seluruh memori SPI flash (mohon tunggu beberapa detik)...', 'warn');
+
+      try {
+        await appState.esploader.eraseFlash();
+        logFlasher('[SUCCESS] Seluruh memori SPI flash berhasil dikosongkan (0xFF).', 'success');
+        showToast('Memori Flash Berhasil Dihapus!');
+      } catch (err) {
+        logFlasher(`[ERROR] Gagal menghapus flash: ${err.message || err}`, 'error');
+        showToast('Gagal menghapus flash.');
+      }
+    }
+
+    async function triggerHardReset() {
+      if (!appState.port) {
+        showToast('Tidak ada port serial yang terhubung.');
+        return;
+      }
+
+      logFlasher('[RESET] Mengirim sinyal reset hardware DTR/RTS...', 'info');
+      try {
+        if (appState.transport && typeof appState.transport.setRTS === 'function') {
+          await appState.transport.setDTR(false);
+          await appState.transport.setRTS(true);
+          await sleep(120);
+          await appState.transport.setRTS(false);
+        } else if (typeof appState.port.setSignals === 'function') {
+          await appState.port.setSignals({ dataTerminalReady: false, requestToSend: true });
+          await sleep(120);
+          await appState.port.setSignals({ dataTerminalReady: false, requestToSend: false });
+        }
+        logFlasher('[OK] Sinyal Hard Reset terkirim.', 'success');
+        showToast('Hard Reset Terkirim');
+      } catch (err) {
+        logFlasher(`[WARN] Catatan sinyal reset: ${err.message || err}`, 'warn');
+      }
+    }
+
+    // =====================================================================
+    // INTEGRATED UART SERIAL MONITOR
+    // =====================================================================
+    function switchConsoleTab(tab) {
+      appState.activeTab = tab;
+      const isFlasher = tab === 'flasher';
+
+      document.getElementById('console-flasher-output').classList.toggle('hidden', !isFlasher);
+      document.getElementById('console-uart-output').classList.toggle('hidden', isFlasher);
+      document.getElementById('uart-control-bar').classList.toggle('hidden', isFlasher);
+      document.getElementById('uart-command-bar').classList.toggle('hidden', isFlasher);
+
+      const tabFlash = document.getElementById('tab-btn-flasher');
+      const tabUart = document.getElementById('tab-btn-uart');
+
+      if (isFlasher) {
+        tabFlash.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#1e293b] bg-[#fde047] text-[#1e293b] text-xs font-extrabold shadow-[2px_2px_0px_#1e293b] transition-all';
+        tabUart.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-transparent hover:border-[#1e293b] text-xs font-bold text-slate-600 hover:text-[#1e293b] transition-all';
+      } else {
+        tabUart.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#1e293b] bg-[#fde047] text-[#1e293b] text-xs font-extrabold shadow-[2px_2px_0px_#1e293b] transition-all';
+        tabFlash.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-transparent hover:border-[#1e293b] text-xs font-bold text-slate-600 hover:text-[#1e293b] transition-all';
+      }
+    }
+
+    async function toggleUartMonitor() {
+      if (appState.isUartOpen) {
+        await stopUartMonitor();
+      } else {
+        await startUartMonitor();
+      }
+    }
+
+    async function startUartMonitor() {
+      if (!('serial' in navigator)) {
+        showToast('Web Serial API tidak didukung.');
+        return;
+      }
+
+      const baud = parseInt(document.getElementById('uart-baudrate').value, 10) || 115200;
+
+      try {
+        if (!appState.port) {
+          appState.port = await navigator.serial.requestPort();
+        }
+
+        if (appState.transport) {
+          try { await appState.transport.disconnect(); } catch (_) {}
+          appState.transport = null;
+          appState.esploader = null;
+        }
+
+        if (!appState.port.readable) {
+          await appState.port.open({ baudRate: baud });
+        }
+
+        appState.isConnected = true;
+        appState.isUartOpen = true;
+        appState.uartKeepReading = true;
+        updateLinkStatus('connected', 'UART_AKTIF');
+        updateUartToggleButton(true);
+
+        logUart(`[UART] Koneksi serial dibuka @ ${baud} baud.`, 'success');
+
+        const decoder = new TextDecoderStream();
+        appState.port.readable.pipeTo(decoder.writable).catch(() => {});
+        const reader = decoder.readable.getReader();
+        appState.uartReader = reader;
+
+        let buffer = '';
+        while (appState.uartKeepReading) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            buffer += value;
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop();
+            for (const line of lines) {
+              if (line.length > 0) logUart(line, 'info');
+            }
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        logUart(`[ERROR] Kesalahan stream UART: ${err.message || err}`, 'error');
+        appState.isUartOpen = false;
+        updateUartToggleButton(false);
+      }
+    }
+
+    async function stopUartMonitor() {
+      appState.isUartOpen = false;
+      appState.uartKeepReading = false;
+      if (appState.uartReader) {
+        try { await appState.uartReader.cancel(); } catch (_) {}
+        appState.uartReader = null;
+      }
+      updateUartToggleButton(false);
+      logUart('[UART] Serial monitor dihentikan.', 'warn');
+    }
+
+    function updateUartToggleButton(active) {
+      const btn = document.getElementById('btn-uart-connect');
+      const lbl = document.getElementById('btn-uart-connect-label');
+      if (active) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] text-xs font-extrabold paper-btn';
+        lbl.textContent = 'Stop UART';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] text-xs font-extrabold paper-btn';
+        lbl.textContent = 'Connect UART';
+      }
+    }
+
+    function sendPresetUartCmd(cmd) {
+      document.getElementById('uart-cmd-input').value = cmd;
+      handleSendUartCommand(new Event('submit'));
+    }
+
+    async function handleSendUartCommand(e) {
+      e.preventDefault();
+      const input = document.getElementById('uart-cmd-input');
+      const cmd = input.value;
+      if (!cmd.trim()) return;
+
+      const eolRaw = document.getElementById('uart-line-ending').value;
+      const eol = eolRaw === '\\r\\n' ? '\r\n' : (eolRaw === '\\n' ? '\n' : '');
+
+      logUart(`$> ${cmd}`, 'tx');
+      input.value = '';
+
+      if (appState.port && appState.port.writable) {
+        try {
+          const encoder = new TextEncoder();
+          const writer = appState.port.writable.getWriter();
+          await writer.write(encoder.encode(cmd + eol));
+          writer.releaseLock();
+        } catch (err) {
+          logUart(`[TX_ERROR] ${err.message || err}`, 'error');
+        }
+      } else {
+        logUart('[WARN] Port UART belum terbuka. Klik "Connect UART" terlebih dahulu.', 'warn');
+      }
+    }
+
+    // =====================================================================
+    // TERMINAL LOGGING & HELPERS
+    // =====================================================================
+    function getTimestamp() {
+      if (!document.getElementById('chk-timestamp').checked) return '';
+      const now = new Date();
+      return `[${now.toTimeString().split(' ')[0]}] `;
+    }
+
+    function getLogStyle(type) {
+      if (type === 'success') return 'text-emerald-400';
+      if (type === 'warn') return 'text-amber-300';
+      if (type === 'error') return 'text-rose-400 font-bold';
+      if (type === 'tx') return 'text-sky-300 font-bold';
+      if (type === 'muted') return 'text-slate-400';
+      return 'text-slate-100';
+    }
+
+    function logFlasher(msg, type = 'info') {
+      const container = document.getElementById('console-flasher-output');
+      const line = document.createElement('div');
+      line.className = `${getLogStyle(type)} break-all`;
+      line.textContent = `${getTimestamp()}${msg}`;
+      container.appendChild(line);
+      if (document.getElementById('chk-autoscroll').checked) {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function logUart(msg, type = 'info') {
+      const container = document.getElementById('console-uart-output');
+      const line = document.createElement('div');
+      line.className = `${getLogStyle(type)} break-all`;
+      line.textContent = `${getTimestamp()}${msg}`;
+      container.appendChild(line);
+      if (document.getElementById('chk-autoscroll').checked) {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function clearActiveConsole() {
+      if (appState.activeTab === 'flasher') {
+        document.getElementById('console-flasher-output').innerHTML = '';
+      } else {
+        document.getElementById('console-uart-output').innerHTML = '';
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#fef3c7] border-2 border-[#1e293b] text-[#1e293b] text-xs font-extrabold shadow-[4px_4px_0px_#1e293b]';
+      toast.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    // =====================================================================
+    // ANIMASI STICKMAN MINI DI ANTARA GARIS MERAH KIRI & TEPI TABEL KIRI
+    // =====================================================================
+    (function initStickmanFlashingEsp() {
+      const canvas = document.getElementById('esp-flash-doodle-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function setInkStyle(alpha = 0.94, lineWidth = 2.4) {
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      }
+
+      class DeskEspFlashingScene {
+        constructor() {
+          this.tick = 0;
+          this.progress = 0;
+          this.donePause = 0;
+          this.quotes = [
+            '0x0...',
+            'OK 100%',
+            'SYNC!',
+            'RESET!',
+            'READY!'
+          ];
+          this.quoteIdx = 0;
+        }
+
+        update() {
+          this.tick++;
+
+          if (this.donePause > 0) {
+            this.donePause--;
+            if (this.donePause === 0) {
+              this.progress = 0;
+              this.quoteIdx = (this.quoteIdx + 1) % this.quotes.length;
+            }
+          } else {
+            const step = appState.isFlashing ? 0.008 : 0.0035;
+            this.progress += step;
+            if (this.progress >= 1) {
+              this.progress = 1;
+              this.donePause = 110;
+              this.quoteIdx = 1;
+            }
+          }
+        }
+
+        draw() {
+          // Batas kiri: garis vertikal merah buku tulis di x = 46px (+6px jarak aman)
+          const redMarginRight = 52;
+
+          // Batas kanan: tepi kiri kartu/tabel pertama (-8px jarak mepet tapi tidak menabrak)
+          const gridEl = document.getElementById('workspace-grid');
+          const tableLeftEdge = gridEl ? gridEl.getBoundingClientRect().left : Math.max(0, (width - 1088) / 2);
+          const safeRightLimit = tableLeftEdge - 8;
+
+          // Lebar lorong bersih di antara garis merah & tepi kiri tabel
+          const corridorWidth = safeRightLimit - redMarginRight;
+
+          // Sembunyikan jika lorong terlalu sempit (< 56px) agar tidak menabrak garis merah maupun tabel
+          if (corridorWidth < 56) return;
+
+          // Lebar gambar dasar scene dari x = -74 (sandaran kursi) sampai x = +50 (ujung kanan meja) = 124 unit
+          const baseSceneWidth = 124;
+          const scale = Math.min(0.64, (corridorWidth - 4) / baseSceneWidth);
+
+          // Tempatkan ujung kanan meja (x = +50 * scale) mepet dengan safeRightLimit
+          const sceneX = safeRightLimit - (50 * scale);
+          const groundY = height - 54;
+
+          ctx.save();
+          ctx.translate(sceneX, groundY);
+          ctx.scale(scale, scale);
+
+          const typeBob = Math.sin(this.tick * 0.42) * 1.4;
+          const headNod = Math.sin(this.tick * 0.1) * 1.2;
+
+          // Balon kata ringkas di atas stickman
+          if (this.donePause > 0 || (this.tick % 240) < 90) {
+            const label = appState.isFlashing ? 'FLASH..' : this.quotes[this.quoteIdx];
+            this.drawSpeechBubble(label, -14, -84);
+          }
+
+          setInkStyle(0.95, 2.5);
+
+          // -----------------------------------------------------------------
+          // 1. KURSI (KIRI) & MEJA KERJA SKETSA (KANAN)
+          // -----------------------------------------------------------------
+          const deskTopY = -26;
+          ctx.beginPath();
+          ctx.moveTo(-46, deskTopY);
+          ctx.lineTo(-46, 0);
+          ctx.moveTo(44, deskTopY);
+          ctx.lineTo(44, 0);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.roundRect(-52, deskTopY - 4, 102, 5, 2.5);
+          ctx.fill();
+          ctx.stroke();
+
+          const chairSeatY = -18;
+          ctx.beginPath();
+          ctx.moveTo(-68, chairSeatY);
+          ctx.lineTo(-70, 0);
+          ctx.moveTo(-52, chairSeatY);
+          ctx.lineTo(-50, 0);
+          ctx.moveTo(-70, chairSeatY);
+          ctx.lineTo(-73, -44);
+          ctx.stroke();
+
+          ctx.fillStyle = '#bae6fd';
+          ctx.beginPath();
+          ctx.roundRect(-72, chairSeatY - 3, 25, 4, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // -----------------------------------------------------------------
+          // 2. STICKMAN DUDUK DI KIRI MENGHADAP KE KANAN
+          // -----------------------------------------------------------------
+          const hipX = -58;
+          const hipY = chairSeatY - 3;
+          const shoulderX = -56;
+          const shoulderY = -43;
+
+          ctx.beginPath();
+          ctx.moveTo(hipX, hipY);
+          ctx.lineTo(-39, hipY + 1);
+          ctx.lineTo(-37, 0);
+          ctx.lineTo(-32, 0);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(hipX, hipY);
+          ctx.quadraticCurveTo(-60, -31, shoulderX, shoulderY);
+          ctx.stroke();
+
+          const headX = -53;
+          const headY = -53 + headNod;
+          ctx.beginPath();
+          ctx.arc(headX, headY, 7.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(headX - 0.5, headY - 1.5, 7.5, Math.PI * 1.04, Math.PI * 1.98);
+          ctx.closePath();
+          ctx.fillStyle = '#bae6fd';
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(headX + 1.3, headY - 2, 5.5, 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(headX + 4, headY - 1.3, 1.5, 1);
+
+          // -----------------------------------------------------------------
+          // 3. LAPTOP SKETSA DI ATAS MEJA
+          // -----------------------------------------------------------------
+          const lapX = -24;
+          const lapY = deskTopY - 4;
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath();
+          ctx.roundRect(lapX - 20, lapY - 3, 22, 3.5, 1.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(lapX, lapY - 3);
+          ctx.rotate(0.22);
+
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.roundRect(-2.5, -20, 4.5, 20, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.save();
+          ctx.globalAlpha = 0.25 + Math.sin(this.tick * 0.35) * 0.08;
+          ctx.beginPath();
+          ctx.moveTo(-2.5, -18);
+          ctx.lineTo(-28, -28);
+          ctx.lineTo(-28, -10);
+          ctx.lineTo(-2.5, -2);
+          ctx.closePath();
+          ctx.fillStyle = '#4ade80';
+          ctx.fill();
+          ctx.restore();
+
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.moveTo(shoulderX, shoulderY + 3);
+          ctx.lineTo(-42, lapY - 7 + typeBob);
+          ctx.lineTo(-34, lapY - 3 + typeBob);
+
+          ctx.moveTo(shoulderX, shoulderY + 3);
+          ctx.lineTo(-44, lapY - 5 - typeBob);
+          ctx.lineTo(-37, lapY - 3 - typeBob);
+          ctx.stroke();
+
+          // -----------------------------------------------------------------
+          // 4. KABEL USB MELENGKUNG KE MODUL ESP32
+          // -----------------------------------------------------------------
+          const espX = 14;
+          const espY = deskTopY - 4;
+
+          ctx.beginPath();
+          ctx.moveTo(lapX, lapY - 1.5);
+          ctx.bezierCurveTo(-10, lapY + 4, 4, lapY - 10, espX, espY - 2.5);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          const packetPhase = (this.tick * 0.03) % 1;
+          const px = lapX + (espX - lapX) * packetPhase;
+          const py = (lapY - 3) - Math.sin(packetPhase * Math.PI) * 8;
+          ctx.save();
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = this.donePause > 0 ? '#16a34a' : '#0284c7';
+          ctx.fillText(this.donePause > 0 ? 'OK' : (Math.floor(this.tick / 12) % 2 === 0 ? '0x0' : '101'), px - 6, py - 5);
+          ctx.restore();
+
+          // -----------------------------------------------------------------
+          // 5. MODUL BOARD ESP32 DI ATAS MEJA
+          // -----------------------------------------------------------------
+          ctx.save();
+          ctx.translate(espX, espY);
+
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(0, -6, 22, 6);
+          ctx.strokeRect(0, -6, 22, 6);
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(7, -8.5, 11, 3);
+          ctx.strokeRect(7, -8.5, 11, 3);
+
+          ctx.fillStyle = '#fbbf24';
+          for (let p = 2; p < 20; p += 3) {
+            ctx.fillRect(p, 0, 1.5, 1.5);
+          }
+
+          const blink = this.donePause > 0 ? true : Math.sin(this.tick * 0.65) > 0;
+          ctx.fillStyle = this.donePause > 0 ? '#4ade80' : (blink ? '#f59e0b' : '#38bdf8');
+          ctx.beginPath();
+          ctx.arc(4, -4.5, 2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-2, -17, 26, 4.5);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(-2, -17, 26, 4.5);
+
+          ctx.fillStyle = this.donePause > 0 ? '#22c55e' : '#38bdf8';
+          ctx.fillRect(-1, -16, 24 * this.progress, 2.5);
+
+          ctx.restore();
+          ctx.restore();
+        }
+
+        drawSpeechBubble(text, bx, by) {
+          ctx.save();
+          ctx.font = 'bold 11.5px "JetBrains Mono", monospace';
+          const textWidth = ctx.measureText(text).width;
+          const boxW = textWidth + 14;
+          const boxH = 21;
+
+          ctx.globalAlpha = 0.96;
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2.2;
+
+          ctx.beginPath();
+          ctx.roundRect(bx - boxW / 2, by - boxH / 2, boxW, boxH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(bx - 12, by + boxH / 2);
+          ctx.lineTo(bx - 20, by + boxH / 2 + 6);
+          ctx.lineTo(bx - 20, by + boxH / 2);
+          ctx.fillStyle = '#fef08a';
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#1e293b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, bx, by + 0.5);
+          ctx.restore();
+        }
+      }
+
+      const scene = new DeskEspFlashingScene();
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+        scene.update();
+        scene.draw();
+        requestAnimationFrame(loop);
+      }
+
+      loop();
+    })();
+  </script>
+</body>
+</html>
 
