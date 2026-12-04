@@ -195,10 +195,10 @@
   <!-- RUNNING TEXT PITA ATAS -->
   <div class="runtext-bar relative z-30">
     <div class="runtext-track">
-      <span class="inline-block bg-[#fbbf24] text-[#1e293b] px-2 py-0.5 rounded font-extrabold text-[11px] mr-2 -rotate-2">NGOPI YUK!</span>
-      Suka dengan ESP32 Web Flasher &amp; Firmware di logngoprek.github.io? Traktir ngopi via QRIS di &rarr;
+      <span id="runtext-sticker" class="inline-block bg-[#fbbf24] text-[#1e293b] px-2 py-0.5 rounded font-extrabold text-[11px] mr-2 -rotate-2">NGOPI YUK!</span>
+      <span id="runtext-msg">Suka dengan ESP32 Web Flasher &amp; Firmware di logngoprek.github.io? Traktir ngopi via QRIS di</span> &rarr;
       <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="text-[#fde047] font-mono font-bold underline hover:text-white">https://sociabuzz.com/logngoprek</a>
-      &nbsp;&bull;&nbsp; Terima kasih atas dukungannya!
+      &nbsp;&bull;&nbsp; <span id="runtext-thanks">Terima kasih atas dukungannya!</span>
     </div>
   </div>
 
@@ -219,32 +219,41 @@
               ESP32 Web Flasher <span class="bg-[#fde047] px-1.5 rounded text-lg sm:text-xl">Lab</span>
             </h1>
           </div>
-          <p class="text-[11.5px] font-semibold text-slate-600 truncate mt-0.5">
+          <p id="header-sub" class="text-[11.5px] font-semibold text-slate-600 truncate mt-0.5">
             Web Serial Hardware Programmer &bull; v1.1
           </p>
         </div>
       </div>
 
-      <!-- Status Web Serial API + Tombol Utama CONNECT DEVICE / DISCONNECT -->
-      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-        <a href="/interface/" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-white text-[#1e293b] text-xs font-bold paper-btn">
+      <!-- Navigasi, Traktir Ngopi, Pilih Bahasa & Tombol Connect -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <a href="/interface/" id="nav-home" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-white text-[#1e293b] text-xs font-bold paper-btn">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span>Beranda</span>
         </a>
 
-        <a href="/Repository/" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] text-xs font-bold paper-btn">
+        <a href="/Repository/" id="nav-repo" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] text-xs font-bold paper-btn">
           <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
           <span>Gudang .BIN</span>
         </a>
 
+        <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" id="nav-coffee" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 bg-[#fef3c7] hover:bg-[#fde68a] text-[#1e293b] text-xs font-extrabold paper-btn">
+          <span>☕ Traktir Ngopi</span>
+        </a>
+
+        <!-- Tombol Pilih Bahasa di Sebelah Kanan Traktir Ngopi -->
+        <button type="button" id="btn-lang-toggle" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language" class="inline-flex items-center gap-1 px-2.5 py-2 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] font-mono text-xs font-extrabold paper-btn">
+          <span>🌐 ID | EN</span>
+        </button>
+
         <!-- Badge Kompatibilitas Web Serial API -->
-        <div id="webserial-badge" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e0f2fe] border-2 border-[#1e293b] text-[11px] font-bold text-[#1e293b]">
+        <div id="webserial-badge" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e0f2fe] border-2 border-[#1e293b] text-[11px] font-bold text-[#1e293b]">
           <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-700"></i>
           <span id="webserial-badge-text">WEB SERIAL: READY</span>
         </div>
 
         <!-- Tombol CONNECT DEVICE / DISCONNECT -->
-        <button id="btn-header-connect" onclick="handleConnectToggle()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
+        <button type="button" id="btn-header-connect" onclick="handleConnectToggle()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
           <i data-lucide="plug-zap" class="w-4 h-4"></i>
           <span id="btn-header-connect-text">Hubungkan Perangkat</span>
         </button>
@@ -270,7 +279,7 @@
               <span class="w-7 h-7 rounded-lg bg-[#dcfce7] border-2 border-[#1e293b] flex items-center justify-center">
                 <i data-lucide="usb" class="w-4 h-4 text-[#1e293b]"></i>
               </span>
-              <h2 class="font-sketch text-2xl font-bold text-[#1e293b]">
+              <h2 id="sec1-title" class="font-sketch text-2xl font-bold text-[#1e293b]">
                 1. Koneksi Hardware
               </h2>
             </div>
@@ -285,7 +294,7 @@
           <!-- Pengaturan Baud Rate Koneksi & Kontrol Koneksi -->
           <div class="space-y-4">
             <div>
-              <label for="flash-baudrate" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+              <label for="flash-baudrate" id="lbl-baudrate" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
                 Kecepatan Baud Rate
               </label>
               <select id="flash-baudrate" class="w-full px-3 py-2.5 text-xs font-mono font-bold paper-input">
@@ -296,12 +305,12 @@
             </div>
 
             <div class="flex items-center gap-2.5">
-              <button id="btn-panel-connect" onclick="handleConnectToggle()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
+              <button type="button" id="btn-panel-connect" onclick="handleConnectToggle()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
                 <i data-lucide="plug" class="w-4 h-4"></i>
                 <span id="btn-panel-connect-text">Sambungkan Perangkat</span>
               </button>
 
-              <button id="btn-panel-reset" onclick="triggerHardReset()" disabled title="Hard Reset ESP32 (DTR/RTS Pulse)" class="px-3.5 py-3 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] disabled:opacity-40 disabled:pointer-events-none text-xs font-bold paper-btn">
+              <button type="button" id="btn-panel-reset" onclick="triggerHardReset()" disabled title="Hard Reset ESP32 (DTR/RTS Pulse)" class="px-3.5 py-3 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] disabled:opacity-40 disabled:pointer-events-none text-xs font-bold paper-btn">
                 <i data-lucide="rotate-cw" class="w-4 h-4"></i>
               </button>
             </div>
@@ -310,7 +319,7 @@
           <!-- Telemetri Chip Otomatis -->
           <div class="mt-6 pt-5 border-t-2 border-dashed border-slate-200">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              <span id="lbl-chip-info" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
                 Info Chip Terdeteksi
               </span>
               <span id="chip-family-tag" class="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-md bg-[#fef3c7] border-2 border-[#1e293b] text-[#1e293b]">
@@ -320,24 +329,24 @@
 
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b]">
-                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Tipe Chip</span>
+                <span id="lbl-chip-type" class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Tipe Chip</span>
                 <span id="info-chip-type" class="font-mono font-extrabold text-emerald-700 truncate block">--</span>
               </div>
               <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b]">
-                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">MAC Address</span>
+                <span id="lbl-mac-addr" class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">MAC Address</span>
                 <span id="info-mac-addr" class="font-mono font-extrabold text-sky-700 truncate block">--</span>
               </div>
               <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b]">
-                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Crystal Freq</span>
+                <span id="lbl-crystal" class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Crystal Freq</span>
                 <span id="info-crystal" class="font-mono font-bold text-[#1e293b] truncate block">--</span>
               </div>
               <div class="p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b]">
-                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Ukuran Flash</span>
+                <span id="lbl-flash-size" class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Ukuran Flash</span>
                 <span id="info-flash-size" class="font-mono font-bold text-[#1e293b] truncate block">--</span>
               </div>
               <div class="col-span-2 p-3 rounded-xl bg-[#fdfbf7] border-2 border-[#1e293b] flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <span class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Port USB UART</span>
+                  <span id="lbl-usb-port" class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Port USB UART</span>
                   <span id="info-usb-port" class="font-mono font-bold text-slate-700 truncate block">Belum terhubung</span>
                 </div>
                 <i data-lucide="cable" class="w-4 h-4 text-slate-600 shrink-0"></i>
@@ -353,10 +362,10 @@
               <i data-lucide="lightbulb" class="w-5 h-5"></i>
             </div>
             <div class="space-y-1 text-xs">
-              <h3 class="font-sketch text-xl font-bold text-[#1e293b]">
+              <h3 id="boot-tip-title" class="font-sketch text-xl font-bold text-[#1e293b]">
                 Tips Tombol BOOT (IO0)
               </h3>
-              <p class="text-slate-700 leading-relaxed font-medium">
+              <p id="boot-tip-desc" class="text-slate-700 leading-relaxed font-medium">
                 Jika status tertahan di <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-400 text-[#1e293b]">Connecting.....</code>, tekan dan tahan tombol fisik <strong class="text-[#1e293b] underline decoration-amber-500 decoration-2">BOOT</strong> di board ESP32 saat klik Connect, lalu lepaskan begitu chip terdeteksi.
               </p>
             </div>
@@ -376,12 +385,12 @@
               <span class="w-7 h-7 rounded-lg bg-[#e0f2fe] border-2 border-[#1e293b] flex items-center justify-center">
                 <i data-lucide="layers" class="w-4 h-4 text-[#1e293b]"></i>
               </span>
-              <h2 class="font-sketch text-2xl font-bold text-[#1e293b]">
+              <h2 id="sec2-title" class="font-sketch text-2xl font-bold text-[#1e293b]">
                 2. Peta Partisi Firmware (.bin)
               </h2>
             </div>
 
-            <button type="button" onclick="addPartitionRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] text-xs font-extrabold paper-btn self-start sm:self-auto">
+            <button type="button" onclick="addPartitionRow()" id="btn-add-part" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] text-xs font-extrabold paper-btn self-start sm:self-auto">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Tambah Partisi</span>
             </button>
@@ -389,7 +398,7 @@
 
           <!-- Quick Offset Presets -->
           <div class="mb-5">
-            <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+            <span id="lbl-preset-title" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
               Pilih Preset Alamat Offset:
             </span>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -455,7 +464,7 @@
 
             <label class="inline-flex items-center gap-2.5 text-xs font-bold text-[#1e293b] cursor-pointer select-none">
               <input type="checkbox" id="cfg-erase-all" class="w-4 h-4 rounded border-2 border-[#1e293b] accent-emerald-600" />
-              <span>Hapus seluruh memori flash sebelum menulis (Erase All)</span>
+              <span id="lbl-erase-all">Hapus seluruh memori flash sebelum menulis (Erase All)</span>
             </label>
           </div>
 
@@ -476,14 +485,14 @@
 
           <!-- Action Buttons: FLASH FIRMWARE & ERASE FLASH -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <button id="btn-flash-firmware" onclick="startFlashingProcess()" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
+            <button type="button" id="btn-flash-firmware" onclick="startFlashingProcess()" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn">
               <i data-lucide="zap" class="w-4 h-4"></i>
-              <span>FLASH FIRMWARE SEKARANG</span>
+              <span id="btn-flash-firmware-text">FLASH FIRMWARE SEKARANG</span>
             </button>
 
-            <button id="btn-erase-flash" onclick="openEraseModal()" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] font-extrabold text-xs tracking-wide paper-btn">
+            <button type="button" id="btn-erase-flash" onclick="openEraseModal()" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] font-extrabold text-xs tracking-wide paper-btn">
               <i data-lucide="eraser" class="w-4 h-4"></i>
-              <span>Hapus</span>
+              <span id="btn-erase-flash-text">Hapus</span>
             </button>
           </div>
         </section>
@@ -563,7 +572,7 @@
           <!-- Interactive UART Command Input Line -->
           <div id="uart-command-bar" class="hidden p-3.5 bg-[#f8fafc] border-t-2 border-[#1e293b] space-y-2">
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Perintah Cepat:</span>
+              <span id="lbl-quick-cmd" class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Perintah Cepat:</span>
               <button type="button" onclick="sendPresetUartCmd('AT')" class="px-2.5 py-0.5 rounded-md bg-white border border-[#1e293b] hover:bg-[#fef3c7] font-mono font-bold text-[#1e293b] text-[11px] shrink-0">AT</button>
               <button type="button" onclick="sendPresetUartCmd('AT+GMR')" class="px-2.5 py-0.5 rounded-md bg-white border border-[#1e293b] hover:bg-[#fef3c7] font-mono font-bold text-[#1e293b] text-[11px] shrink-0">AT+GMR</button>
               <button type="button" onclick="sendPresetUartCmd('help()')" class="px-2.5 py-0.5 rounded-md bg-white border border-[#1e293b] hover:bg-[#e0f2fe] font-mono font-bold text-[#1e293b] text-[11px] shrink-0">help()</button>
@@ -573,7 +582,7 @@
             <form onsubmit="handleSendUartCommand(event)" class="flex items-center gap-2">
               <span class="font-mono text-[#1e293b] font-extrabold text-xs pl-1">$&gt;</span>
               <input type="text" id="uart-cmd-input" placeholder="Ketik perintah AT atau MicroPython REPL..." class="flex-1 px-3 py-2 text-xs font-mono paper-input" />
-              <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs paper-btn shrink-0">
+              <button type="submit" id="btn-send-uart" class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs paper-btn shrink-0">
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                 <span>Kirim</span>
               </button>
@@ -595,22 +604,22 @@
           <i data-lucide="alert-triangle" class="w-6 h-6"></i>
         </div>
         <div>
-          <h3 class="font-sketch text-2xl font-bold text-[#1e293b] leading-tight">
+          <h3 id="erase-modal-title" class="font-sketch text-2xl font-bold text-[#1e293b] leading-tight">
             Hapus Seluruh Memori Flash?
           </h3>
-          <p class="text-xs font-bold text-rose-700">Target: Memori SPI Flash ESP32 Terhubung</p>
+          <p id="erase-modal-sub" class="text-xs font-bold text-rose-700">Target: Memori SPI Flash ESP32 Terhubung</p>
         </div>
       </div>
 
-      <p class="text-xs text-slate-700 font-medium leading-relaxed bg-white p-3.5 rounded-xl border-2 border-[#1e293b]">
+      <p id="erase-modal-desc" class="text-xs text-slate-700 font-medium leading-relaxed bg-white p-3.5 rounded-xl border-2 border-[#1e293b]">
         Perintah <code class="font-mono text-rose-700 font-bold">erase_flash</code> akan mengosongkan seluruh sektor memori flash (0xFF), termasuk bootloader, partisi NVS, kredensial WiFi, dan firmware lama. Yakin ingin melanjutkan?
       </p>
 
       <div class="flex items-center justify-end gap-2.5 pt-1">
-        <button type="button" onclick="closeEraseModal()" class="px-4 py-2 bg-white hover:bg-slate-100 text-xs font-extrabold text-[#1e293b] paper-btn">
+        <button type="button" onclick="closeEraseModal()" id="btn-erase-cancel" class="px-4 py-2 bg-white hover:bg-slate-100 text-xs font-extrabold text-[#1e293b] paper-btn">
           Batal
         </button>
-        <button type="button" onclick="executeEraseFlash()" class="px-4 py-2 bg-[#fda4af] hover:bg-[#fb7185] text-[#1e293b] text-xs font-extrabold paper-btn">
+        <button type="button" onclick="executeEraseFlash()" id="btn-erase-confirm" class="px-4 py-2 bg-[#fda4af] hover:bg-[#fb7185] text-[#1e293b] text-xs font-extrabold paper-btn">
           Ya, Hapus Flash
         </button>
       </div>
@@ -628,10 +637,92 @@
   </footer>
 
   <!-- =====================================================================
-       LOGIKA WEB SERIAL API & ESPTOOL-JS (100% REAL HARDWARE)
+       LOGIKA WEB SERIAL API, BAHASA (ID / EN) & ESPTOOL-JS
        ===================================================================== -->
   <script>
+    const LANG_STORAGE_KEY = 'logngoprek_lang';
+
+    const FLASHER_I18N = {
+      id: {
+        htmlLang: 'id',
+        langBtn: '🌐 ID | EN',
+        runtextSticker: 'NGOPI YUK!',
+        runtextMsg: 'Suka dengan ESP32 Web Flasher & Firmware di logngoprek.github.io? Traktir ngopi via QRIS di',
+        runtextThanks: 'Terima kasih atas dukungannya!',
+        headerSub: 'Web Serial Hardware Programmer • v1.1',
+        navHome: 'Beranda',
+        navRepo: 'Gudang .BIN',
+        navCoffee: '☕ Traktir Ngopi',
+        connectBtn: 'Hubungkan Perangkat',
+        panelConnectBtn: 'Sambungkan Perangkat',
+        disconnectBtn: 'Disconnect',
+        sec1Title: '1. Koneksi Hardware',
+        lblBaudrate: 'Kecepatan Baud Rate',
+        lblChipInfo: 'Info Chip Terdeteksi',
+        lblChipType: 'Tipe Chip',
+        lblMacAddr: 'MAC Address',
+        lblCrystal: 'Crystal Freq',
+        lblFlashSize: 'Ukuran Flash',
+        lblUsbPort: 'Port USB UART',
+        bootTipTitle: 'Tips Tombol BOOT (IO0)',
+        bootTipDesc: 'Jika status tertahan di <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-400 text-[#1e293b]">Connecting.....</code>, tekan dan tahan tombol fisik <strong class="text-[#1e293b] underline decoration-amber-500 decoration-2">BOOT</strong> di board ESP32 saat klik Connect, lalu lepaskan begitu chip terdeteksi.',
+        sec2Title: '2. Peta Partisi Firmware (.bin)',
+        addPartBtn: 'Tambah Partisi',
+        lblPresetTitle: 'Pilih Preset Alamat Offset:',
+        lblEraseAll: 'Hapus seluruh memori flash sebelum menulis (Erase All)',
+        flashBtn: 'FLASH FIRMWARE SEKARANG',
+        eraseBtn: 'Hapus',
+        lblQuickCmd: 'Perintah Cepat:',
+        uartPlaceholder: 'Ketik perintah AT atau MicroPython REPL...',
+        sendBtn: 'Kirim',
+        eraseModalTitle: 'Hapus Seluruh Memori Flash?',
+        eraseModalSub: 'Target: Memori SPI Flash ESP32 Terhubung',
+        eraseModalDesc: 'Perintah <code class="font-mono text-rose-700 font-bold">erase_flash</code> akan mengosongkan seluruh sektor memori flash (0xFF), termasuk bootloader, partisi NVS, kredensial WiFi, dan firmware lama. Yakin ingin melanjutkan?',
+        eraseCancel: 'Batal',
+        eraseConfirm: 'Ya, Hapus Flash'
+      },
+      en: {
+        htmlLang: 'en',
+        langBtn: '🌐 EN | ID',
+        runtextSticker: 'BUY ME COFFEE!',
+        runtextMsg: 'Enjoying ESP32 Web Flasher & Firmware on logngoprek.github.io? Buy me a coffee via QRIS at',
+        runtextThanks: 'Thanks for your support!',
+        headerSub: 'Web Serial Hardware Programmer • v1.1',
+        navHome: 'Home',
+        navRepo: '.BIN Repo',
+        navCoffee: '☕ Buy Me Coffee',
+        connectBtn: 'Connect Device',
+        panelConnectBtn: 'Connect Device',
+        disconnectBtn: 'Disconnect',
+        sec1Title: '1. Hardware Connection',
+        lblBaudrate: 'Baud Rate Speed',
+        lblChipInfo: 'Detected Chip Info',
+        lblChipType: 'Chip Type',
+        lblMacAddr: 'MAC Address',
+        lblCrystal: 'Crystal Freq',
+        lblFlashSize: 'Flash Size',
+        lblUsbPort: 'USB UART Port',
+        bootTipTitle: 'BOOT Button Tip (IO0)',
+        bootTipDesc: 'If it stays on <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-400 text-[#1e293b]">Connecting.....</code>, press and hold the physical <strong class="text-[#1e293b] underline decoration-amber-500 decoration-2">BOOT</strong> button on your ESP32 board when clicking Connect, then release once detected.',
+        sec2Title: '2. Firmware Partition Map (.bin)',
+        addPartBtn: 'Add Partition',
+        lblPresetTitle: 'Select Offset Preset:',
+        lblEraseAll: 'Erase entire flash memory before writing (Erase All)',
+        flashBtn: 'FLASH FIRMWARE NOW',
+        eraseBtn: 'Erase',
+        lblQuickCmd: 'Quick Commands:',
+        uartPlaceholder: 'Type AT command or MicroPython REPL...',
+        sendBtn: 'Send',
+        eraseModalTitle: 'Erase Entire Flash Memory?',
+        eraseModalSub: 'Target: Connected ESP32 SPI Flash',
+        eraseModalDesc: 'The <code class="font-mono text-rose-700 font-bold">erase_flash</code> command wipes all flash sectors (0xFF), including bootloader, NVS partition, Wi-Fi credentials, and existing firmware. Continue?',
+        eraseCancel: 'Cancel',
+        eraseConfirm: 'Yes, Erase Flash'
+      }
+    };
+
     const appState = {
+      lang: 'id',
       isConnected: false,
       isFlashing: false,
       isUartOpen: false,
@@ -663,6 +754,14 @@
     };
 
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+        if (savedLang === 'en' || savedLang === 'id') {
+          appState.lang = savedLang;
+        }
+      } catch (_) {}
+
+      applyLanguage(appState.lang);
       verifyBrowserWebSerial();
       applyPartitionPreset('merged', true);
       logFlasher('[SYSTEM] Siap. Web Serial API + mesin esptool-js aktif.', 'success');
@@ -670,14 +769,88 @@
       if (window.lucide) lucide.createIcons();
     });
 
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'id' ? 'en' : 'id';
+      applyLanguage(appState.lang);
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, appState.lang);
+      } catch (_) {}
+    }
+
+    function applyLanguage(lang) {
+      const t = FLASHER_I18N[lang] || FLASHER_I18N.id;
+      document.documentElement.lang = t.htmlLang;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      const setHtml = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = val;
+      };
+
+      setText('btn-lang-toggle', t.langBtn);
+      setText('runtext-sticker', t.runtextSticker);
+      setText('runtext-msg', t.runtextMsg);
+      setText('runtext-thanks', t.runtextThanks);
+      setText('header-sub', t.headerSub);
+
+      const homeSpan = document.querySelector('#nav-home span');
+      if (homeSpan) homeSpan.textContent = t.navHome;
+      const repoSpan = document.querySelector('#nav-repo span');
+      if (repoSpan) repoSpan.textContent = t.navRepo;
+      setText('nav-coffee', t.navCoffee);
+
+      setText('sec1-title', t.sec1Title);
+      setText('lbl-baudrate', t.lblBaudrate);
+      setText('lbl-chip-info', t.lblChipInfo);
+      setText('lbl-chip-type', t.lblChipType);
+      setText('lbl-mac-addr', t.lblMacAddr);
+      setText('lbl-crystal', t.lblCrystal);
+      setText('lbl-flash-size', t.lblFlashSize);
+      setText('lbl-usb-port', t.lblUsbPort);
+      setText('boot-tip-title', t.bootTipTitle);
+      setHtml('boot-tip-desc', t.bootTipDesc);
+
+      setText('sec2-title', t.sec2Title);
+      const addPartSpan = document.querySelector('#btn-add-part span');
+      if (addPartSpan) addPartSpan.textContent = t.addPartBtn;
+      setText('lbl-preset-title', t.lblPresetTitle);
+      setText('lbl-erase-all', t.lblEraseAll);
+      setText('btn-flash-firmware-text', t.flashBtn);
+      setText('btn-erase-flash-text', t.eraseBtn);
+
+      setText('lbl-quick-cmd', t.lblQuickCmd);
+      const cmdInput = document.getElementById('uart-cmd-input');
+      if (cmdInput) cmdInput.placeholder = t.uartPlaceholder;
+      const sendSpan = document.querySelector('#btn-send-uart span');
+      if (sendSpan) sendSpan.textContent = t.sendBtn;
+
+      setText('erase-modal-title', t.eraseModalTitle);
+      setText('erase-modal-sub', t.eraseModalSub);
+      setHtml('erase-modal-desc', t.eraseModalDesc);
+      setText('btn-erase-cancel', t.eraseCancel);
+      setText('btn-erase-confirm', t.eraseConfirm);
+
+      if (!appState.isConnected) {
+        setText('btn-header-connect-text', t.connectBtn);
+        setText('btn-panel-connect-text', t.panelConnectBtn);
+        setText('link-status-label', lang === 'en' ? 'Disconnected' : 'Terputus');
+      } else {
+        setText('btn-header-connect-text', t.disconnectBtn);
+        setText('btn-panel-connect-text', t.disconnectBtn);
+      }
+    }
+
     function verifyBrowserWebSerial() {
       const badge = document.getElementById('webserial-badge');
       const badgeText = document.getElementById('webserial-badge-text');
       if ('serial' in navigator) {
-        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#dcfce7] border-2 border-[#1e293b] text-[11px] font-extrabold text-[#1e293b]';
+        badge.className = 'hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#dcfce7] border-2 border-[#1e293b] text-[11px] font-extrabold text-[#1e293b]';
         badgeText.textContent = 'WEB SERIAL: AKTIF';
       } else {
-        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fecdd3] border-2 border-[#1e293b] text-[11px] font-extrabold text-[#1e293b]';
+        badge.className = 'hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fecdd3] border-2 border-[#1e293b] text-[11px] font-extrabold text-[#1e293b]';
         badgeText.textContent = 'WEB SERIAL: TIDAK DIDUKUNG';
         logFlasher('[WARN] navigator.serial tidak terdeteksi. Gunakan browser Chrome, Edge, atau Opera via HTTPS.', 'warn');
       }
@@ -934,6 +1107,7 @@
     }
 
     function updateLinkStatus(state, label) {
+      const t = FLASHER_I18N[appState.lang] || FLASHER_I18N.id;
       const pill = document.getElementById('link-status-pill');
       const dot = document.getElementById('link-status-dot');
       const lbl = document.getElementById('link-status-label');
@@ -949,11 +1123,11 @@
         pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#dcfce7] border-2 border-[#1e293b] text-emerald-800';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-600 signal-pulse';
 
-        headerBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
-        headerTxt.textContent = 'Disconnect';
+        headerBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2.5 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
+        headerTxt.textContent = t.disconnectBtn;
 
         panelBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#fecdd3] hover:bg-[#fda4af] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
-        panelTxt.textContent = 'Disconnect';
+        panelTxt.textContent = t.disconnectBtn;
         resetBtn.disabled = false;
       } else if (state === 'connecting' || state === 'flashing') {
         pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#fef3c7] border-2 border-[#1e293b] text-amber-800';
@@ -962,11 +1136,11 @@
         pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 border-2 border-[#1e293b] text-slate-600';
         dot.className = 'w-2 h-2 rounded-full bg-slate-400';
 
-        headerBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
-        headerTxt.textContent = 'Hubungkan Perangkat';
+        headerBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2.5 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
+        headerTxt.textContent = t.connectBtn;
 
         panelBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#86efac] hover:bg-[#4ade80] text-[#1e293b] font-extrabold text-xs sm:text-sm tracking-wide paper-btn';
-        panelTxt.textContent = 'Sambungkan Perangkat';
+        panelTxt.textContent = t.panelConnectBtn;
         resetBtn.disabled = true;
       }
     }
