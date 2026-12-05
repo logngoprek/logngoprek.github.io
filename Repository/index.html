@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head>
+<html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Firmware Repository</title>
@@ -615,10 +615,10 @@
   <!-- RUNNING TEXT PITA ATAS -->
   <div class="runtext-bar">
     <div class="runtext-track">
-      <span class="runtext-sticker" id="runtext-sticker">NGOPI YUK!</span>
-      <span id="runtext-msg">Suka dengan Tool &amp; Firmware di logngoprek.github.io? Dukung ngoprek &amp; traktir ngopi via QRIS di</span> →
+      <span class="runtext-sticker" id="runtext-sticker">BUY ME COFFEE!</span>
+      <span id="runtext-msg">Enjoying the tools &amp; firmware on logngoprek.github.io? Support tinkering &amp; buy a coffee via QRIS at</span> →
       <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="mono">https://sociabuzz.com/logngoprek</a>
-      &nbsp;•&nbsp; <span id="runtext-thanks">Terima kasih atas dukungannya!</span>
+      &nbsp;•&nbsp; <span id="runtext-thanks">Thanks for your support!</span>
     </div>
   </div>
 
@@ -626,16 +626,16 @@
   <header>
     <div class="container nav-flex">
       <div class="brand">
-        <a href="https://logngoprek.github.io/" id="brand-logo-link" class="logo-box mono" title="Kembali ke Beranda">&gt;_</a>
+        <a href="https://logngoprek.github.io/" id="brand-logo-link" class="logo-box mono" title="Back to Home">&gt;_</a>
         <div>
           <h1 class="sketch-font">FIRMWARE <span>.BIN</span></h1>
-          <p class="sub" id="header-sub">Gudang Firmware ESP32</p>
+          <p class="sub" id="header-sub">ESP32 Firmware Repository</p>
         </div>
       </div>
       <div class="nav-actions">
-        <a href="https://logngoprek.github.io/" class="paper-btn btn-home" id="nav-home">← Beranda</a>
+        <a href="https://logngoprek.github.io/" class="paper-btn btn-home" id="nav-home">← Home</a>
         <a href="https://logngoprek.github.io/esp32-flasher/" class="paper-btn btn-home" id="nav-flasher">⚡ Web Flasher</a>
-        <button type="button" id="btn-lang-toggle" class="btn-lang mono" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language">🌐 ID | EN</button>
+        <button type="button" id="btn-lang-toggle" class="btn-lang mono" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language">🌐 EN | ID</button>
         <button type="button" class="btn-admin" id="btn-admin" onclick="openLogin()">⚙ Admin Link Manager</button>
       </div>
     </div>
@@ -644,9 +644,9 @@
   <!-- MAIN WORKSPACE -->
   <main id="main-workspace" class="container">
     <div class="toolbar">
-      <input type="text" id="searchInput" oninput="renderCards()" placeholder="🔍 Cari nama firmware, versi, atau chip..." value="">
+      <input type="text" id="searchInput" oninput="renderCards()" placeholder="🔍 Search firmware name, version, or chip..." value="">
       <select id="chipFilter" onchange="renderCards()">
-        <option value="ALL" id="opt-chip-all">Chip: Semua Target</option>
+        <option value="ALL" id="opt-chip-all">Chip: All Targets</option>
         <option value="ESP32-S3">ESP32-S3</option>
         <option value="ESP32">ESP32 (Classic)</option>
         <option value="ESP32-C3">ESP32-C3</option>
@@ -655,7 +655,7 @@
       </select>
       <div class="stat-box">
         <span id="lbl-total-fw">Total Firmware:</span>
-        <strong id="totalCount" class="mono" style="color:#15803d;">2 FILE</strong>
+        <strong id="totalCount" class="mono" style="color:#15803d;">3 FILES</strong>
       </div>
     </div>
 
@@ -665,15 +665,15 @@
         <div class="section-title-group">
           <div class="section-icon">🖥</div>
           <div>
-            <h2 class="sketch-font" id="sec1-title">1. Firmware + Layar (TFT / OLED / LCD)</h2>
-            <p id="sec1-desc">Khusus perangkat ESP32 yang terpasang modul layar display eksternal</p>
+            <h2 class="sketch-font" id="sec1-title">1. Firmware + Display (TFT / OLED / LCD)</h2>
+            <p id="sec1-desc">For ESP32 devices paired with an external display module</p>
           </div>
         </div>
-        <span id="screenCountBadge" class="section-pill">1 FILE</span>
+        <span id="screenCountBadge" class="section-pill">1 FILES</span>
       </div>
 
       <div class="grid" id="screenGrid"></div>
-      <div id="screenEmpty" class="empty-box hidden">Belum ada file firmware kategori <strong>Dengan Layar</strong> yang sesuai filter.</div>
+      <div id="screenEmpty" class="empty-box hidden">No <strong>With Display</strong> firmware matches the current filter.</div>
     </section>
 
     <!-- BAGIAN 2: FIRMWARE ESP SAJA (TANPA LAYAR / HEADLESS) -->
@@ -682,15 +682,15 @@
         <div class="section-title-group">
           <div class="section-icon">🔌</div>
           <div>
-            <h2 class="sketch-font" id="sec2-title">2. Firmware ESP Saja (Tanpa Layar)</h2>
-            <p id="sec2-desc">Khusus board ESP32 standalone / headless tanpa modul layar</p>
+            <h2 class="sketch-font" id="sec2-title">2. Standalone ESP Firmware (No Display)</h2>
+            <p id="sec2-desc">For headless ESP32 boards without an external display module</p>
           </div>
         </div>
-        <span id="boardCountBadge" class="section-pill">1 FILE</span>
+        <span id="boardCountBadge" class="section-pill">2 FILES</span>
       </div>
 
       <div class="grid" id="boardGrid"></div>
-      <div id="boardEmpty" class="empty-box hidden">Belum ada file firmware kategori <strong>ESP Saja (Tanpa Layar)</strong>. Tambahkan melalui <strong>Admin Link Manager</strong>.</div>
+      <div id="boardEmpty" class="empty-box hidden">No <strong>Standalone ESP (No Display)</strong> firmware yet. Add via <strong>Admin Link Manager</strong>.</div>
     </section>
   </main>
 
@@ -705,7 +705,7 @@
         Masukkan password admin untuk mengelola link firmware <code>.bin</code>:
       </p>
       <input type="password" id="passInput" onkeydown="if(event.key==='Enter') submitLogin()" placeholder="Masukkan password..." style="margin-bottom:10px;">
-      <p id="loginError" class="" style="color:#be123c; font-size:12px; font-weight:800; margin-bottom:10px;">
+      <p id="loginError" class="hidden" style="color:#be123c; font-size:12px; font-weight:800; margin-bottom:10px;">
         [Akses Ditolak] Password salah!
       </p>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -797,7 +797,7 @@
       </div>
 
       <div style="margin-top:18px;">
-        <strong style="font-size:12.5px; color:var(--ink);">Daftar Link Firmware Aktif (<span id="adminCount">2</span>):</strong>
+        <strong style="font-size:12.5px; color:var(--ink);">Daftar Link Firmware Aktif (<span id="adminCount">3</span>):</strong>
         <div id="adminList" style="margin-top:8px; max-height:190px; overflow-y:auto; padding-right:4px;"></div>
       </div>
 
@@ -818,6 +818,19 @@
   <!-- DATA LINK FIRMWARE -->
   <script id="vault-data" type="application/json">
 [
+  {
+    "id": "fw-1796460873827",
+    "category": "board",
+    "name": "esp32_marauder.ino.zip",
+    "version": "Android",
+    "chip": "ESP32-S3",
+    "offset": "0x0,0x8000,0x10000",
+    "size": "GitHub .bin",
+    "sha256": "VERIFIED-RAW-LINK",
+    "notes": "install 3 file marauder di ESP32S3 N16R8 DEVKITC-1 ,dan install apk android nya",
+    "url": "https://raw.githubusercontent.com/logngoprek/logngoprek.github.io/main/Repository/esp32_marauder.ino.zip",
+    "filename": "esp32_marauder.ino.zip"
+  },
   {
     "id": "fw-1796413650750",
     "category": "screen",
