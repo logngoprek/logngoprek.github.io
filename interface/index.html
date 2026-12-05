@@ -208,6 +208,12 @@
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px var(--ink);
     }
+    .nav-pill-green {
+      background: var(--accent-green-bg);
+    }
+    .nav-pill-green:hover {
+      background: #bbf7d0;
+    }
     .nav-pill-amber {
       background: var(--accent-amber-bg);
     }
@@ -618,6 +624,7 @@
       <nav class="nav-links">
         <a href="/Flasher/" class="nav-pill" id="nav-flasher">⚡ Flasher</a>
         <a href="/Repository/" class="nav-pill" id="nav-repo">⬇ Firmware</a>
+        <a href="https://logngoprek.blogspot.com/" target="_blank" rel="noopener noreferrer" class="nav-pill nav-pill-green" id="nav-blog">📝 Blog</a>
         <button type="button" class="nav-pill nav-pill-amber" id="nav-coffee" onclick="openQrisModal()">Traktir Ngopi</button>
         <button type="button" id="btn-lang-toggle" class="nav-pill nav-pill-lang mono" aria-label="Ganti Bahasa / Switch Language">🌐 ID | EN</button>
       </nav>
@@ -791,6 +798,7 @@
           brandSub: '// Firmware & Web Tools',
           navFlasher: '⚡ Flasher',
           navRepo: '⬇ Firmware',
+          navBlog: '📝 Blog',
           navCoffee: 'Traktir Ngopi',
           langBtn: '🌐 ID | EN',
           qrisTitle: '☕ Traktir Ngopi // QRIS',
@@ -832,6 +840,7 @@
           brandSub: '// Firmware & Web Tools',
           navFlasher: '⚡ Flasher',
           navRepo: '⬇ Firmware',
+          navBlog: '📝 Blog',
           navCoffee: 'Buy Me Coffee',
           langBtn: '🌐 EN | ID',
           qrisTitle: '☕ Buy Me Coffee // QRIS',
@@ -907,6 +916,7 @@
         setText('brand-sub', t.brandSub);
         setText('nav-flasher', t.navFlasher);
         setText('nav-repo', t.navRepo);
+        setText('nav-blog', t.navBlog);
         setText('nav-coffee', t.navCoffee);
         setText('btn-lang-toggle', t.langBtn);
         setText('qris-title', t.qrisTitle);
