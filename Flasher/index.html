@@ -196,8 +196,10 @@
   <div class="runtext-bar relative z-30">
     <div class="runtext-track">
       <span id="runtext-sticker" class="inline-block bg-[#fbbf24] text-[#1e293b] px-2 py-0.5 rounded font-extrabold text-[11px] mr-2 -rotate-2">NGOPI YUK!</span>
-      <span id="runtext-msg">Suka dengan ESP32 Web Flasher &amp; Firmware di logngoprek.github.io? Traktir ngopi via QRIS di</span> &rarr;
-      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="text-[#fde047] font-mono font-bold underline hover:text-white">https://sociabuzz.com/logngoprek</a>
+      <span id="runtext-msg">Suka dengan ESP32 Web Flasher &amp; Firmware di logngoprek.github.io? Dukung ngoprek &amp; traktir ngopi via</span>
+      <button type="button" onclick="openQrisModal()" class="text-[#fde047] font-bold border-b-2 border-dashed border-[#fde047] hover:text-white hover:border-white cursor-pointer bg-transparent">QRIS</button>
+      <span>/</span>
+      <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" class="text-[#fde047] font-mono font-bold border-b-2 border-dashed border-[#fde047] hover:text-white hover:border-white">sociabuzz.com/logngoprek</a>
       &nbsp;&bull;&nbsp; <span id="runtext-thanks">Terima kasih atas dukungannya!</span>
     </div>
   </div>
@@ -235,6 +237,10 @@
         <a href="/Repository/" id="nav-repo" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#1e293b] text-xs font-bold paper-btn">
           <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
           <span>Gudang .BIN</span>
+        </a>
+
+        <a href="https://logngoprek.blogspot.com/" target="_blank" rel="noopener noreferrer" id="nav-blog" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 bg-[#dcfce7] hover:bg-[#bbf7d0] text-[#1e293b] text-xs font-bold paper-btn">
+          <span>📝 Blog</span>
         </a>
 
         <!-- Tombol Pilih Bahasa -->
@@ -591,6 +597,32 @@
   </main>
 
   <!-- =====================================================================
+       MODAL QRIS TRAKTIR NGOPI
+       ===================================================================== -->
+  <div id="qrisModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs p-4 flex items-center justify-center" onclick="if(event.target===this)closeQrisModal()">
+    <div class="max-w-[420px] w-full bg-[#fefce8] rounded-[18px_24px_16px_22px] border-[2.5px] border-[#1e293b] shadow-[8px_8px_0px_#1e293b] p-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b-2 border-dashed border-slate-300 pb-3 mb-4 gap-2">
+        <strong id="qris-title" class="font-sketch text-2xl text-[#1e293b]">☕ Traktir Ngopi // QRIS</strong>
+        <button type="button" onclick="closeQrisModal()" class="px-2.5 py-1 bg-white text-xs font-extrabold text-[#1e293b] paper-btn">&#10005;</button>
+      </div>
+      <div class="bg-white border-[2.5px] border-[#1e293b] rounded-2xl shadow-[4px_4px_0px_#1e293b] p-3.5 text-center">
+        <img id="qrisImage" class="block max-w-[280px] w-full h-auto mx-auto rounded-xl border-2 border-[#1e293b]" alt="Kode QRIS Traktir Ngopi logngoprek">
+        <div id="qrisFallback" class="hidden p-4 border-2 border-dashed border-[#1e293b] rounded-xl bg-[#fdfbf7] text-xs text-slate-600 font-semibold leading-relaxed">
+          <div class="text-2xl mb-1.5">☕</div>
+          <p id="qris-fallback-msg">Gambar QRIS belum dapat dimuat dari https://logngoprek.github.io/interface/QRIS.jpeg.</p>
+        </div>
+        <p id="qris-caption" class="text-xs font-bold text-slate-600 mt-2.5">
+          Scan QRIS dengan aplikasi e-wallet atau m-banking favoritmu.
+        </p>
+      </div>
+      <div class="flex justify-between gap-2 mt-3.5 flex-wrap">
+        <a href="https://sociabuzz.com/logngoprek" target="_blank" rel="noopener noreferrer" id="qris-sociabuzz-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#7dd3fc] text-xs font-extrabold text-[#1e293b] paper-btn">Buka Sociabuzz &rarr;</a>
+        <button type="button" onclick="closeQrisModal()" id="qris-close-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#86efac] text-xs font-extrabold text-[#1e293b] paper-btn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        MODAL KONFIRMASI ERASE FLASH (GAYA KERTAS PERINGATAN)
        ===================================================================== -->
   <div id="erase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs p-4 flex items-center justify-center">
@@ -637,17 +669,52 @@
        ===================================================================== -->
   <script>
     const LANG_STORAGE_KEY = 'logngoprek_lang';
+    const QRIS_IMAGE_SRC = 'https://logngoprek.github.io/interface/QRIS.jpeg';
+
+    function openQrisModal() {
+      const img = document.getElementById('qrisImage');
+      const fb = document.getElementById('qrisFallback');
+      const src = (QRIS_IMAGE_SRC || '').trim();
+
+      if (!src) {
+        img.classList.add('hidden');
+        fb.classList.remove('hidden');
+      } else {
+        fb.classList.add('hidden');
+        img.classList.remove('hidden');
+        img.onerror = function() {
+          img.classList.add('hidden');
+          fb.classList.remove('hidden');
+        };
+        img.onload = function() {
+          fb.classList.add('hidden');
+          img.classList.remove('hidden');
+        };
+        img.setAttribute('src', src);
+      }
+      document.getElementById('qrisModal').classList.remove('hidden');
+    }
+
+    function closeQrisModal() {
+      document.getElementById('qrisModal').classList.add('hidden');
+    }
 
     const FLASHER_I18N = {
       id: {
         htmlLang: 'id',
         langBtn: '🌐 ID | EN',
         runtextSticker: 'NGOPI YUK!',
-        runtextMsg: 'Suka dengan ESP32 Web Flasher & Firmware di logngoprek.github.io? Traktir ngopi via QRIS di',
+        runtextMsg: 'Suka dengan ESP32 Web Flasher & Firmware di logngoprek.github.io? Dukung ngoprek & traktir ngopi via',
         runtextThanks: 'Terima kasih atas dukungannya!',
         headerSub: 'Web Serial Hardware Programmer • v1.1',
         navHome: 'Beranda',
         navRepo: 'Gudang .BIN',
+        navBlog: '📝 Blog',
+        qrisTitle: '☕ Traktir Ngopi // QRIS',
+        qrisCaption: 'Scan QRIS dengan aplikasi e-wallet atau m-banking favoritmu.',
+        qrisFallbackMsg: 'Gambar QRIS belum dapat dimuat dari https://logngoprek.github.io/interface/QRIS.jpeg.',
+        qrisSociabuzzBtn: 'Buka Sociabuzz →',
+        qrisCloseBtn: 'Tutup',
         connectBtn: 'Hubungkan Perangkat',
         panelConnectBtn: 'Sambungkan Perangkat',
         disconnectBtn: 'Disconnect',
@@ -680,11 +747,17 @@
         htmlLang: 'en',
         langBtn: '🌐 EN | ID',
         runtextSticker: 'BUY ME COFFEE!',
-        runtextMsg: 'Enjoying ESP32 Web Flasher & Firmware on logngoprek.github.io? Buy me a coffee via QRIS at',
+        runtextMsg: 'Enjoying ESP32 Web Flasher & Firmware on logngoprek.github.io? Support tinkering & buy a coffee via',
         runtextThanks: 'Thanks for your support!',
         headerSub: 'Web Serial Hardware Programmer • v1.1',
         navHome: 'Home',
         navRepo: '.BIN Repo',
+        navBlog: '📝 Blog',
+        qrisTitle: '☕ Buy Me Coffee // QRIS',
+        qrisCaption: 'Scan the QRIS code with your favorite e-wallet or mobile banking app.',
+        qrisFallbackMsg: 'QRIS image could not load from https://logngoprek.github.io/interface/QRIS.jpeg.',
+        qrisSociabuzzBtn: 'Open Sociabuzz →',
+        qrisCloseBtn: 'Close',
         connectBtn: 'Connect Device',
         panelConnectBtn: 'Connect Device',
         disconnectBtn: 'Disconnect',
@@ -794,6 +867,14 @@
       if (homeSpan) homeSpan.textContent = t.navHome;
       const repoSpan = document.querySelector('#nav-repo span');
       if (repoSpan) repoSpan.textContent = t.navRepo;
+      const blogSpan = document.querySelector('#nav-blog span');
+      if (blogSpan) blogSpan.textContent = t.navBlog;
+
+      setText('qris-title', t.qrisTitle);
+      setText('qris-caption', t.qrisCaption);
+      setText('qris-fallback-msg', t.qrisFallbackMsg);
+      setText('qris-sociabuzz-btn', t.qrisSociabuzzBtn);
+      setText('qris-close-btn', t.qrisCloseBtn);
 
       setText('sec1-title', t.sec1Title);
       setText('lbl-baudrate', t.lblBaudrate);
