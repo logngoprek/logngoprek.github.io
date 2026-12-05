@@ -237,10 +237,6 @@
           <span>Gudang .BIN</span>
         </a>
 
-        <a href="https://logngoprek.blogspot.com/" target="_blank" rel="noopener noreferrer" id="nav-blog" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 bg-[#dcfce7] hover:bg-[#bbf7d0] text-[#1e293b] text-xs font-bold paper-btn">
-          <span>&#128221; Blog</span>
-        </a>
-
         <button type="button" id="btn-lang-toggle" onclick="toggleLanguage()" aria-label="Ganti Bahasa / Switch Language" class="inline-flex items-center gap-1 px-2.5 py-2 bg-[#fef3c7] hover:bg-[#fde68a] text-[#1e293b] font-mono text-xs font-extrabold paper-btn">
           <span>&#127760; ID | EN</span>
         </button>
@@ -678,7 +674,6 @@
         headerSub: 'Web Serial Hardware Programmer • v1.1',
         navHome: 'Beranda',
         navRepo: 'Gudang .BIN',
-        navBlog: '📝 Blog',
         qrisTitle: '☕ Traktir Ngopi // QRIS',
         qrisCaption: 'Scan QRIS dengan aplikasi e-wallet atau m-banking favoritmu.',
         qrisFallbackMsg: 'Gambar QRIS belum dapat dimuat dari https://logngoprek.github.io/interface/QRIS.jpeg.',
@@ -721,7 +716,6 @@
         headerSub: 'Web Serial Hardware Programmer • v1.1',
         navHome: 'Home',
         navRepo: '.BIN Repo',
-        navBlog: '📝 Blog',
         qrisTitle: '☕ Buy Me Coffee // QRIS',
         qrisCaption: 'Scan the QRIS code with your favorite e-wallet or mobile banking app.',
         qrisFallbackMsg: 'QRIS image could not load from https://logngoprek.github.io/interface/QRIS.jpeg.',
@@ -836,8 +830,6 @@
       if (homeSpan) homeSpan.textContent = t.navHome;
       const repoSpan = document.querySelector('#nav-repo span');
       if (repoSpan) repoSpan.textContent = t.navRepo;
-      const blogSpan = document.querySelector('#nav-blog span');
-      if (blogSpan) blogSpan.textContent = t.navBlog;
 
       setText('qris-title', t.qrisTitle);
       setText('qris-caption', t.qrisCaption);
